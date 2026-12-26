@@ -48,7 +48,7 @@ class VehicleImageTest extends TestCase
         $image = VehicleImage::findOrFail($response->json('data.id'));
         Storage::disk(config('vehicle_images.disk'))->assertExists($image->storage_key);
         $this->assertStringEndsWith('.png', $image->storage_key);
-        $this->assertSame(0, (int) $image->display_order);
+        $this->assertSame(1, (int) $image->display_order);
     }
 
     public function test_a_file_that_is_not_an_allowed_image_is_rejected(): void

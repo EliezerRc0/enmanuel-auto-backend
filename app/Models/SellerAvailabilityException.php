@@ -17,6 +17,7 @@ class SellerAvailabilityException extends Model
         return ['start_at' => 'datetime', 'end_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<Seller, $this> */
     public function seller(): BelongsTo
     {
         return $this->belongsTo(Seller::class);

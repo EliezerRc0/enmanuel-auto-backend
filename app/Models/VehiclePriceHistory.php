@@ -21,11 +21,13 @@ class VehiclePriceHistory extends Model
         return ['previous_price' => 'decimal:2', 'new_price' => 'decimal:2', 'created_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<Vehicle, $this> */
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function changedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'changed_by_user_id');

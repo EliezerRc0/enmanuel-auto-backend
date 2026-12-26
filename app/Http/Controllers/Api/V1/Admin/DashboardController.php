@@ -9,8 +9,10 @@ use App\Http\Requests\Admin\DashboardRequest;
 use App\Models\Appointment;
 use App\Models\Lead;
 use App\Models\Sale;
+use App\Models\User;
 use App\Models\Vehicle;
 use App\Queries\DashboardMetrics;
+use Carbon\CarbonInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
 
@@ -54,7 +56,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * @param  callable(\App\Models\User, \Carbon\CarbonInterface, \Carbon\CarbonInterface): array<string, mixed>  $metrics
+     * @param  callable(User, CarbonInterface, CarbonInterface): array<string, mixed>  $metrics
      */
     private function respond(DashboardRequest $request, callable $metrics): JsonResponse
     {

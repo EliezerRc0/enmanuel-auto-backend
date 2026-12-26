@@ -22,21 +22,25 @@ class Lead extends Model
         return ['estimated_budget' => 'decimal:2', 'financing_interested' => 'boolean', 'has_trade_in' => 'boolean', 'last_contact_at' => 'datetime', 'next_follow_up_at' => 'datetime', 'source' => LeadSource::class, 'status' => LeadStatus::class];
     }
 
+    /** @return BelongsTo<Customer, $this> */
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
     }
 
+    /** @return BelongsTo<Seller, $this> */
     public function seller(): BelongsTo
     {
         return $this->belongsTo(Seller::class);
     }
 
+    /** @return BelongsTo<Vehicle, $this> */
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class);
     }
 
+    /** @return HasMany<Appointment, $this> */
     public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class);

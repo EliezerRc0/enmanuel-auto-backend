@@ -17,6 +17,7 @@ class VehicleImage extends Model
         return ['is_primary' => 'boolean'];
     }
 
+    /** @return BelongsTo<Vehicle, $this> */
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class);

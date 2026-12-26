@@ -16,6 +16,7 @@ class Role extends Model
         return ['name' => UserRole::class];
     }
 
+    /** @return HasMany<User, $this> */
     public function users(): HasMany
     {
         return $this->hasMany(User::class);

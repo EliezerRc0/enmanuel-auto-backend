@@ -22,11 +22,13 @@ class AppointmentStatusHistory extends Model
         return ['created_at' => 'datetime', 'previous_status' => AppointmentStatus::class, 'new_status' => AppointmentStatus::class];
     }
 
+    /** @return BelongsTo<Appointment, $this> */
     public function appointment(): BelongsTo
     {
         return $this->belongsTo(Appointment::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function changedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'changed_by_user_id');

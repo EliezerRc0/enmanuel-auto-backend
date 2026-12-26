@@ -32,7 +32,7 @@ class NewLeadNotification extends Notification implements ShouldQueue
         return (new MailMessage)
             ->subject('New lead from '.trim($customer->first_name.' '.$customer->last_name))
             ->line('A new lead was submitted through the website.')
-            ->line('Vehicle: '.($this->lead->vehicle?->slug ?? 'not specified'))
+            ->line('Vehicle: '.($this->lead->vehicle->slug ?? 'not specified'))
             ->line('Source: '.$this->lead->source->value);
     }
 }

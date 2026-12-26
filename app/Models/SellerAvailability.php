@@ -19,6 +19,7 @@ class SellerAvailability extends Model
         return ['is_active' => 'boolean'];
     }
 
+    /** @return BelongsTo<Seller, $this> */
     public function seller(): BelongsTo
     {
         return $this->belongsTo(Seller::class);

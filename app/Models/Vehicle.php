@@ -39,51 +39,61 @@ class Vehicle extends Model
         ];
     }
 
+    /** @return BelongsTo<Seller, $this> */
     public function seller(): BelongsTo
     {
         return $this->belongsTo(Seller::class);
     }
 
+    /** @return BelongsTo<Dealership, $this> */
     public function dealership(): BelongsTo
     {
         return $this->belongsTo(Dealership::class);
     }
 
+    /** @return BelongsTo<VehicleModel, $this> */
     public function vehicleModel(): BelongsTo
     {
         return $this->belongsTo(VehicleModel::class);
     }
 
+    /** @return BelongsTo<VehicleTrim, $this> */
     public function trim(): BelongsTo
     {
         return $this->belongsTo(VehicleTrim::class, 'vehicle_trim_id');
     }
 
+    /** @return HasMany<VehicleImage, $this> */
     public function images(): HasMany
     {
         return $this->hasMany(VehicleImage::class);
     }
 
+    /** @return HasMany<VehiclePriceHistory, $this> */
     public function priceHistory(): HasMany
     {
         return $this->hasMany(VehiclePriceHistory::class);
     }
 
+    /** @return BelongsToMany<VehicleFeature, $this> */
     public function features(): BelongsToMany
     {
         return $this->belongsToMany(VehicleFeature::class, 'vehicle_feature_mappings');
     }
 
+    /** @return HasMany<Lead, $this> */
     public function leads(): HasMany
     {
         return $this->hasMany(Lead::class);
     }
 
+    /** @return HasMany<Appointment, $this> */
     public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class);
     }
 
+    /** @return HasOne<Sale, $this> */
     public function sale(): HasOne
     {
         return $this->hasOne(Sale::class);

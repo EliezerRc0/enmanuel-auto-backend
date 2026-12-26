@@ -29,7 +29,7 @@ final class LocalTime
     {
         $instant = CarbonImmutable::createFromFormat('Y-m-d H:i:s', $local, $timezone);
 
-        if ($instant === false) {
+        if ($instant === null) {
             return null;
         }
 
@@ -57,14 +57,14 @@ final class LocalTime
     {
         $localEpoch = CarbonImmutable::createFromFormat('Y-m-d H:i:s', $local, new DateTimeZone('UTC'));
 
-        if ($localEpoch === false) {
+        if ($localEpoch === null) {
             return false;
         }
 
         $timestamp = $localEpoch->getTimestamp();
         $transitions = $timezone->getTransitions($timestamp - 86400, $timestamp + 86400);
 
-        if (! is_array($transitions) || count($transitions) < 2) {
+        if (count($transitions) < 2) {
             return false;
         }
 

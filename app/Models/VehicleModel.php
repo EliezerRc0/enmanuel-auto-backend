@@ -15,16 +15,19 @@ class VehicleModel extends Model
         return ['is_active' => 'boolean'];
     }
 
+    /** @return BelongsTo<Brand, $this> */
     public function brand(): BelongsTo
     {
         return $this->belongsTo(Brand::class);
     }
 
+    /** @return HasMany<VehicleTrim, $this> */
     public function trims(): HasMany
     {
         return $this->hasMany(VehicleTrim::class);
     }
 
+    /** @return HasMany<Vehicle, $this> */
     public function vehicles(): HasMany
     {
         return $this->hasMany(Vehicle::class);

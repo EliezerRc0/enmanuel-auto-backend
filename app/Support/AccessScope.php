@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Enums\UserRole;
+use App\Models\Customer;
 use App\Models\Seller;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -40,6 +41,10 @@ class AccessScope
         };
     }
 
+    /**
+     * @param  Builder<Customer>  $query
+     * @return Builder<Customer>
+     */
     public function customers(Builder $query, User $user): Builder
     {
         if (! $this->canAccess($user)) {
@@ -73,7 +78,7 @@ class AccessScope
     public function resolveSeller(User $user, ?string $sellerId): Seller
     {
         if (! $this->canAccess($user)) {
-            throw new AuthorizationException();
+            throw new AuthorizationException;
         }
 
         if ($user->role->name === UserRole::Seller) {

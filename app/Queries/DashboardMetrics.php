@@ -185,6 +185,7 @@ final class DashboardMetrics
         $row = $this->scope->sellerOwned(Sale::query(), $user)
             ->whereBetween('sold_at', [$from, $to])
             ->selectRaw('COUNT(*) as total, COALESCE(SUM(final_sale_price), 0) as amount')
+            ->toBase()
             ->first();
 
         return ['total' => (int) $row->total, 'amount' => (string) $row->amount];
@@ -202,6 +203,7 @@ final class DashboardMetrics
             ->selectRaw("{$month} as month, COUNT(*) as total, COALESCE(SUM(final_sale_price), 0) as amount")
             ->groupByRaw($month)
             ->orderByRaw($month)
+            ->toBase()
             ->get()
             ->map(fn ($row): array => [
                 'month' => (string) $row->month,
@@ -222,6 +224,7 @@ final class DashboardMetrics
                 "COALESCE(SUM(CASE WHEN commission_status = 'pending' THEN COALESCE(commission_amount, 0) + COALESCE(bonus_amount, 0) ELSE 0 END), 0) as pending, ".
                 "COALESCE(SUM(CASE WHEN commission_status = 'paid' THEN COALESCE(commission_amount, 0) + COALESCE(bonus_amount, 0) ELSE 0 END), 0) as paid"
             )
+            ->toBase()
             ->first();
 
         return ['pending' => (string) $row->pending, 'paid' => (string) $row->paid];
@@ -240,9 +243,10 @@ final class DashboardMetrics
             )
             ->groupBy('commission_status')
             ->orderBy('commission_status')
+            ->toBase()
             ->get()
             ->map(fn ($row): array => [
-                'status' => $row->commission_status->value,
+                'status' => (string) $row->commission_status,
                 'total' => (int) $row->total,
                 'amount' => (string) $row->amount,
             ])
@@ -259,9 +263,10 @@ final class DashboardMetrics
             ->selectRaw('source, COUNT(*) as total')
             ->groupBy('source')
             ->orderBy('source')
+            ->toBase()
             ->get()
             ->map(fn ($row): array => [
-                'source' => $row->source->value,
+                'source' => (string) $row->source,
                 'total' => (int) $row->total,
             ])
             ->all();

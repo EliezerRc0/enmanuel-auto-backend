@@ -59,7 +59,7 @@ final class VehicleImageStorage
         }
 
         $info = @getimagesize($file->getRealPath());
-        $mime = is_array($info) ? ($info['mime'] ?? null) : null;
+        $mime = is_array($info) ? $info['mime'] : null;
 
         if (! is_string($mime) || ! self::isAllowed($mime)) {
             throw ValidationException::withMessages([

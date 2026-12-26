@@ -9,6 +9,7 @@ use App\Models\Seller;
 use App\Models\SellerAvailability;
 use App\Models\Vehicle;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Connection;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +20,8 @@ use Tests\TestCase;
  * Two requests that reserve the same slot at the same time cannot both
  * succeed. The guarantee is the exclusion constraint of PostgreSQL.
  *
- * The test uses two connections. The conflicting row is written by the second
+ * The test uses two connections, so its fixtures are committed instead of kept
+ * in the usual transaction, and are deleted afterwards. The conflicting row is written by the second
  * connection and committed, so the first connection sees it as committed and
  * the exclusion constraint rejects the overlapping row with the SQLSTATE 23P01
  * instead of waiting for a lock.
@@ -35,13 +37,6 @@ class AppointmentConcurrencyTest extends TestCase
      * a row.
      */
     private const EXCLUSION_VIOLATION = '23P01';
-
-    /**
-     * Identifiers of the rows committed by the second connection.
-     *
-     * @var list<string>
-     */
-    private array $committedIds = [];
 
     private function date(): CarbonImmutable
     {
@@ -73,7 +68,7 @@ class AppointmentConcurrencyTest extends TestCase
     /**
      * Open a second connection with the configuration of the default one.
      */
-    private function secondConnection(): \Illuminate\Database\Connection
+    private function secondConnection(): Connection
     {
         config(['database.connections.concurrent' => config('database.connections.'.config('database.default'))]);
         DB::purge('concurrent');
@@ -115,23 +110,29 @@ class AppointmentConcurrencyTest extends TestCase
 
         $concurrent->table('appointments')->insert($row);
 
-        $this->committedIds[] = $row['id'];
-
         DB::purge('concurrent');
     }
 
     /**
-     * Remove the rows that the second connection committed.
+     * Commit every write of these tests so that both connections see them.
      *
-     * They are outside the transaction of the test, so they would survive the
-     * rollback and leak into the other tests of the suite.
+     * The tests are skipped in SQLite, where the in-memory database only
+     * survives inside the usual transaction.
+     *
+     * @return list<string>
+     */
+    protected function connectionsToTransact(): array
+    {
+        return DB::getDriverName() === 'pgsql' ? [] : [config('database.default')];
+    }
+
+    /**
+     * Remove the committed rows, which would leak into the other tests.
      */
     protected function tearDown(): void
     {
-        if ($this->committedIds !== []) {
-            DB::connection('concurrent')->table('appointments')->whereIn('id', $this->committedIds)->delete();
-            DB::purge('concurrent');
-            $this->committedIds = [];
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('TRUNCATE roles, users, dealerships, brands, customers CASCADE');
         }
 
         parent::tearDown();
@@ -186,14 +187,12 @@ class AppointmentConcurrencyTest extends TestCase
             'appointment_type' => 'test_drive',
         ]);
 
-        // A different seller and a different slot, but the same vehicle.
-        $other = $this->seller();
-
-        $exception = $this->insertOverlapping($other, $customer, [
+        // The second test drive starts while the first one is still running.
+        $exception = $this->insertOverlapping($seller, $customer, [
             'vehicle_id' => $vehicle->id,
             'appointment_type' => 'test_drive',
-            'start_at' => $this->instant('11:00'),
-            'end_at' => $this->instant('12:00'),
+            'start_at' => $this->instant('09:30'),
+            'end_at' => $this->instant('10:30'),
         ]);
 
         $this->assertSame(self::EXCLUSION_VIOLATION, $exception->getCode());

@@ -20,6 +20,7 @@ class Seller extends Model
         return ['is_active' => 'boolean'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -31,31 +32,37 @@ class Seller extends Model
         return $this->belongsTo(Dealership::class);
     }
 
+    /** @return HasMany<Vehicle, $this> */
     public function vehicles(): HasMany
     {
         return $this->hasMany(Vehicle::class);
     }
 
+    /** @return HasMany<Lead, $this> */
     public function leads(): HasMany
     {
         return $this->hasMany(Lead::class);
     }
 
+    /** @return HasMany<Appointment, $this> */
     public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class);
     }
 
+    /** @return HasMany<SellerAvailability, $this> */
     public function availability(): HasMany
     {
         return $this->hasMany(SellerAvailability::class);
     }
 
+    /** @return HasMany<SellerAvailabilityException, $this> */
     public function availabilityExceptions(): HasMany
     {
         return $this->hasMany(SellerAvailabilityException::class);
     }
 
+    /** @return HasMany<Sale, $this> */
     public function sales(): HasMany
     {
         return $this->hasMany(Sale::class);

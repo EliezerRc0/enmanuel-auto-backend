@@ -91,27 +91,27 @@ final class VehicleCatalogQuery
             ));
         }
 
-        if (isset($filters['year']) && $filters['year'] !== null) {
+        if (isset($filters['year'])) {
             $query->where('year', (int) $filters['year']);
         }
 
-        if (isset($filters['min_year']) && $filters['min_year'] !== null) {
+        if (isset($filters['min_year'])) {
             $query->where('year', '>=', (int) $filters['min_year']);
         }
 
-        if (isset($filters['max_year']) && $filters['max_year'] !== null) {
+        if (isset($filters['max_year'])) {
             $query->where('year', '<=', (int) $filters['max_year']);
         }
 
-        if (isset($filters['min_price']) && $filters['min_price'] !== null) {
+        if (isset($filters['min_price'])) {
             $query->where('price', '>=', (float) $filters['min_price']);
         }
 
-        if (isset($filters['max_price']) && $filters['max_price'] !== null) {
+        if (isset($filters['max_price'])) {
             $query->where('price', '<=', (float) $filters['max_price']);
         }
 
-        if (isset($filters['max_mileage']) && $filters['max_mileage'] !== null) {
+        if (isset($filters['max_mileage'])) {
             $query->where('mileage', '<=', (int) $filters['max_mileage']);
         }
 

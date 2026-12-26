@@ -19,11 +19,13 @@ class Dealership extends Model
         return ['is_active' => 'boolean'];
     }
 
+    /** @return HasMany<Seller, $this> */
     public function sellers(): HasMany
     {
         return $this->hasMany(Seller::class);
     }
 
+    /** @return HasMany<Vehicle, $this> */
     public function vehicles(): HasMany
     {
         return $this->hasMany(Vehicle::class);
