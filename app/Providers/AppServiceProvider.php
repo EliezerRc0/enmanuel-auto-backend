@@ -2,16 +2,6 @@
 
 namespace App\Providers;
 
-use App\Events\AppointmentCancelled;
-use App\Events\AppointmentConfirmed;
-use App\Events\AppointmentRescheduled;
-use App\Events\AppointmentScheduled;
-use App\Events\LeadCreated;
-use App\Listeners\SendAppointmentCancelledNotification;
-use App\Listeners\SendAppointmentConfirmedNotification;
-use App\Listeners\SendAppointmentRescheduledNotification;
-use App\Listeners\SendNewAppointmentRequestNotification;
-use App\Listeners\SendNewLeadNotification;
 use App\Models\Appointment;
 use App\Models\Brand;
 use App\Models\Lead;
@@ -26,7 +16,6 @@ use App\Policies\SellerOwnedPolicy;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -56,16 +45,6 @@ class AppServiceProvider extends ServiceProvider
         foreach ([Brand::class, VehicleModel::class, VehicleTrim::class, VehicleFeature::class] as $catalog) {
             Gate::policy($catalog, CatalogPolicy::class);
         }
-
-        /*
-         * The events are dispatched after the transaction commits, so a
-         * rolled back change never notifies anyone.
-         */
-        Event::listen(LeadCreated::class, SendNewLeadNotification::class);
-        Event::listen(AppointmentScheduled::class, SendNewAppointmentRequestNotification::class);
-        Event::listen(AppointmentConfirmed::class, SendAppointmentConfirmedNotification::class);
-        Event::listen(AppointmentCancelled::class, SendAppointmentCancelledNotification::class);
-        Event::listen(AppointmentRescheduled::class, SendAppointmentRescheduledNotification::class);
 
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)
             ->by($request->user()?->getAuthIdentifier() ?: $request->ip()));

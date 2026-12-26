@@ -81,7 +81,7 @@ class NotificationTest extends TestCase
             'email' => 'ana@example.test',
         ])->assertCreated();
 
-        Notification::assertSentTo($seller->user, NewLeadNotification::class);
+        Notification::assertSentToTimes($seller->user, NewLeadNotification::class, 1);
     }
 
     public function test_a_new_appointment_request_notifies_the_seller(): void
@@ -98,7 +98,7 @@ class NotificationTest extends TestCase
             'email' => 'ana@example.test',
         ])->assertCreated();
 
-        Notification::assertSentTo($seller->user, NewAppointmentRequestNotification::class);
+        Notification::assertSentToTimes($seller->user, NewAppointmentRequestNotification::class, 1);
     }
 
     public function test_confirming_cancelling_and_rescheduling_notify_the_customer(): void
@@ -110,15 +110,15 @@ class NotificationTest extends TestCase
         $url = '/api/v1/admin/appointments/'.$appointment->id;
 
         $this->actingAs($actor)->patchJson($url.'/confirm')->assertOk();
-        Notification::assertSentOnDemand(AppointmentConfirmedNotification::class);
+        Notification::assertSentOnDemandTimes(AppointmentConfirmedNotification::class, 1);
 
         $this->actingAs($actor)->patchJson($url.'/reschedule', [
             'start_at' => $this->instant('11:00')->toIso8601String(),
         ])->assertOk();
-        Notification::assertSentOnDemand(AppointmentRescheduledNotification::class);
+        Notification::assertSentOnDemandTimes(AppointmentRescheduledNotification::class, 1);
 
         $this->actingAs($actor)->patchJson($url.'/cancel', ['cancellation_reason' => 'Customer request'])->assertOk();
-        Notification::assertSentOnDemand(AppointmentCancelledNotification::class);
+        Notification::assertSentOnDemandTimes(AppointmentCancelledNotification::class, 1);
     }
 
     public function test_a_rolled_back_transaction_does_not_notify(): void
