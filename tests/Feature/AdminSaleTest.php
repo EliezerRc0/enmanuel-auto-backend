@@ -31,6 +31,17 @@ class AdminSaleTest extends TestCase
     }
 
     /**
+     * A customer that already contacted the seller.
+     */
+    private function customerOf(Seller $seller): Customer
+    {
+        $customer = Customer::factory()->create();
+        Lead::factory()->create(['customer_id' => $customer->id, 'seller_id' => $seller->id]);
+
+        return $customer;
+    }
+
+    /**
      * @param  array<string, mixed>  $overrides
      * @return array<string, mixed>
      */
@@ -52,7 +63,7 @@ class AdminSaleTest extends TestCase
             'seller_id' => $seller->id, 'status' => 'available',
             'is_published' => true, 'published_at' => now(),
         ]);
-        $customer = Customer::factory()->create();
+        $customer = $this->customerOf($seller);
         $lead = Lead::factory()->create([
             'customer_id' => $customer->id, 'seller_id' => $seller->id, 'status' => 'negotiation',
         ]);
@@ -71,11 +82,52 @@ class AdminSaleTest extends TestCase
         $this->assertSame(LeadStatus::Won, $lead->fresh()->status);
     }
 
+    public function test_the_sale_wins_the_lead_from_any_open_status(): void
+    {
+        $seller = Seller::factory()->create();
+        $vehicle = Vehicle::factory()->create(['seller_id' => $seller->id, 'status' => 'available']);
+        $lead = Lead::factory()->create([
+            'seller_id' => $seller->id, 'status' => 'contacted', 'next_follow_up_at' => now()->addDay(),
+        ]);
+
+        $this->actingAs($seller->user->fresh())
+            ->postJson('/api/v1/admin/sales', $this->payload($vehicle, $lead->customer, ['lead_id' => $lead->id]))
+            ->assertCreated();
+
+        $this->assertSame(LeadStatus::Won, $lead->fresh()->status);
+        $this->assertNull($lead->fresh()->next_follow_up_at);
+    }
+
+    public function test_a_sale_cannot_reference_a_customer_outside_the_scope(): void
+    {
+        $dealership = Dealership::factory()->create();
+        $seller = Seller::factory()->create(['dealership_id' => $dealership->id]);
+        $vehicle = Vehicle::factory()->create(['seller_id' => $seller->id, 'status' => 'available']);
+        $foreign = $this->customerOf(Seller::factory()->create());
+        $missing = '00000000-0000-4000-8000-000000000000';
+
+        foreach ([$seller->user->fresh(), $this->admin($dealership)] as $actor) {
+            $rejected = $this->actingAs($actor)
+                ->postJson('/api/v1/admin/sales', $this->payload($vehicle, $foreign))
+                ->assertStatus(422)
+                ->assertJsonValidationErrors('customer_id');
+            $unknown = $this->actingAs($actor)
+                ->postJson('/api/v1/admin/sales', $this->payload($vehicle, $foreign, ['customer_id' => $missing]))
+                ->assertStatus(422);
+
+            $this->assertSame($unknown->json('errors'), $rejected->json('errors'));
+            $this->actingAs($actor)->getJson('/api/v1/admin/customers/'.$foreign->id)->assertNotFound();
+        }
+
+        $this->assertDatabaseCount('sales', 0);
+        $this->assertSame(VehicleStatus::Available, $vehicle->fresh()->status);
+    }
+
     public function test_a_vehicle_cannot_be_sold_twice(): void
     {
         $seller = Seller::factory()->create();
         $vehicle = Vehicle::factory()->create(['seller_id' => $seller->id, 'status' => 'available']);
-        $customer = Customer::factory()->create();
+        $customer = $this->customerOf($seller);
         $actor = $seller->user->fresh();
 
         $this->actingAs($actor)->postJson('/api/v1/admin/sales', $this->payload($vehicle, $customer))->assertCreated();
@@ -91,7 +143,7 @@ class AdminSaleTest extends TestCase
     {
         $seller = Seller::factory()->create();
         $vehicle = Vehicle::factory()->create(['seller_id' => $seller->id, 'status' => 'draft']);
-        $customer = Customer::factory()->create();
+        $customer = $this->customerOf($seller);
 
         $this->actingAs($seller->user->fresh())
             ->postJson('/api/v1/admin/sales', $this->payload($vehicle, $customer))
@@ -106,7 +158,7 @@ class AdminSaleTest extends TestCase
     {
         $seller = Seller::factory()->create();
         $foreign = Vehicle::factory()->create(['status' => 'available']);
-        $customer = Customer::factory()->create();
+        $customer = $this->customerOf($seller);
 
         $this->actingAs($seller->user->fresh())
             ->postJson('/api/v1/admin/sales', $this->payload($foreign, $customer))
@@ -119,7 +171,7 @@ class AdminSaleTest extends TestCase
     {
         $seller = Seller::factory()->create();
         $vehicle = Vehicle::factory()->create(['seller_id' => $seller->id, 'status' => 'available']);
-        $customer = Customer::factory()->create();
+        $customer = $this->customerOf($seller);
         $foreignLead = Lead::factory()->create(['seller_id' => $seller->id, 'status' => 'negotiation']);
 
         $this->actingAs($seller->user->fresh())
@@ -135,7 +187,7 @@ class AdminSaleTest extends TestCase
     {
         $seller = Seller::factory()->create();
         $vehicle = Vehicle::factory()->create(['seller_id' => $seller->id, 'status' => 'available']);
-        $customer = Customer::factory()->create();
+        $customer = $this->customerOf($seller);
 
         $this->actingAs($seller->user->fresh())
             ->postJson('/api/v1/admin/sales', $this->payload($vehicle, $customer, [
@@ -151,7 +203,7 @@ class AdminSaleTest extends TestCase
         $dealership = Dealership::factory()->create();
         $seller = Seller::factory()->create(['dealership_id' => $dealership->id]);
         $vehicle = Vehicle::factory()->create(['seller_id' => $seller->id, 'status' => 'available']);
-        $customer = Customer::factory()->create();
+        $customer = $this->customerOf($seller);
 
         $testDrive = Appointment::factory()->create([
             'seller_id' => $seller->id, 'dealership_id' => $dealership->id,
@@ -198,7 +250,7 @@ class AdminSaleTest extends TestCase
         $seller = Seller::factory()->create(['dealership_id' => $dealership->id]);
         $admin = $this->admin($dealership);
         $vehicle = Vehicle::factory()->create(['seller_id' => $seller->id, 'status' => 'available']);
-        $customer = Customer::factory()->create();
+        $customer = $this->customerOf($seller);
 
         $response = $this->actingAs($admin)->postJson('/api/v1/admin/sales', $this->payload($vehicle, $customer, [
             'front_end_gross' => 1000,

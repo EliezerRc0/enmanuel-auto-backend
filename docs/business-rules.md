@@ -156,7 +156,7 @@ Estados: `pending`, `confirmed`, `completed`, `cancelled`, `no_show`, `reschedul
 - El `dealership_id` se deriva del vendedor y nunca se acepta del cliente.
 - Si se indica un vehículo, debe pertenecer al vendedor y estar `available` o `reserved`. Un vehículo `sold` no admite citas nuevas.
 - Un test drive exige un vehículo.
-- La concurrencia se resuelve en la base de datos: las restricciones de exclusión GiST sobre rangos semiabiertos `[inicio, fin)` impiden dos citas solapadas del mismo vendedor y dos test drives solapados del mismo vehículo. Una solicitud que pierde la carrera recibe 409.
+- La concurrencia se resuelve en la base de datos: las restricciones de exclusión GiST sobre rangos semiabiertos `[inicio, fin)` impiden dos citas solapadas del mismo vendedor y dos test drives solapados del mismo vehículo. Una solicitud para un horario que ya ocupó otra cita recibe 409, y una para un horario que el vendedor no ofrece recibe 422 en `start_at`. Lo mismo vale al reprogramar.
 - Si la cita indica un lead, ese lead debe pertenecer al mismo cliente y al mismo vendedor.
 - Al crear una cita asociada a un lead, el lead avanza a `appointment_scheduled` cuando la transición está permitida.
 
@@ -181,9 +181,9 @@ El registro de una venta es atómico: se crea la venta, el vehículo pasa a `sol
 - Solo existe una venta por vehículo; la base de datos lo garantiza con un índice único.
 - El vendedor y el concesionario de la venta se derivan del vehículo y nunca se aceptan del cliente.
 - El vehículo debe estar `available` o `reserved`. Un vehículo `draft`, `unavailable` o `sold` no se puede vender.
-- El cliente debe existir. Si se indica un lead, ese lead debe pertenecer al mismo cliente y al mismo vendedor.
+- El cliente debe estar dentro del ámbito de quien registra la venta, es decir, tener un lead, una cita o una venta visible para esa persona. Un cliente ajeno responde 422 con el mismo mensaje que uno inexistente, para no revelar que existe. Si se indica un lead, ese lead debe pertenecer al mismo cliente y al mismo vendedor.
 - Al vender, el vehículo se despublica, porque deja de aparecer en el catálogo.
-- El lead asociado avanza a `won` cuando la transición está permitida.
+- El lead asociado pasa a `won` desde cualquier estado y se limpia su `next_follow_up_at`. La venta es la prueba de que se ganó, así que no depende de la matriz de transiciones, que solo rige los cambios manuales.
 
 ### Resolución de citas futuras
 

@@ -9,7 +9,6 @@ use App\Actions\Leads\UpdateLeadStatusAction;
 use App\Enums\AppointmentStatus;
 use App\Enums\AppointmentType;
 use App\Enums\CommissionStatus;
-use App\Enums\LeadStatus;
 use App\Enums\VehicleStatus;
 use App\Events\SaleRegistered;
 use App\Models\Appointment;
@@ -19,6 +18,7 @@ use App\Models\Sale;
 use App\Models\Seller;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Support\AccessScope;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -27,6 +27,7 @@ final class RegisterSaleAction
     public function __construct(
         private readonly CancelAppointmentAction $cancelAppointment,
         private readonly UpdateLeadStatusAction $updateLeadStatus,
+        private readonly AccessScope $scope,
     ) {}
 
     /**
@@ -57,7 +58,7 @@ final class RegisterSaleAction
             }
 
             $seller = $vehicle->seller()->firstOrFail();
-            $customer = Customer::findOrFail($data['customer_id']);
+            $customer = $this->resolveCustomer($actor, $data['customer_id']);
             $lead = $this->resolveLead($data['lead_id'] ?? null, $customer, $seller);
 
             $sale = Sale::create([
@@ -82,8 +83,8 @@ final class RegisterSaleAction
                 'published_at' => null,
             ]);
 
-            if ($lead !== null && $lead->status->canTransitionTo(LeadStatus::Won)) {
-                $this->updateLeadStatus->execute($lead, LeadStatus::Won);
+            if ($lead !== null) {
+                $this->updateLeadStatus->markWonFromSale($lead);
             }
 
             $this->resolveFutureAppointments($vehicle, $lead, $actor);
@@ -92,6 +93,25 @@ final class RegisterSaleAction
 
             return $sale;
         });
+    }
+
+    /**
+     * Resolve a customer that the user is allowed to see.
+     *
+     * The sale makes the customer visible to its seller, so a customer outside
+     * the scope is rejected with the same message as one that does not exist.
+     */
+    private function resolveCustomer(User $actor, string $customerId): Customer
+    {
+        $customer = $this->scope->customers(Customer::query(), $actor)->whereKey($customerId)->first();
+
+        if ($customer === null) {
+            throw ValidationException::withMessages([
+                'customer_id' => [__('validation.exists', ['attribute' => 'customer id'])],
+            ]);
+        }
+
+        return $customer;
     }
 
     private function resolveLead(?string $leadId, Customer $customer, Seller $seller): ?Lead
@@ -103,6 +123,7 @@ final class RegisterSaleAction
         $lead = Lead::whereKey($leadId)
             ->where('seller_id', $seller->getKey())
             ->where('customer_id', $customer->getKey())
+            ->lockForUpdate()
             ->first();
 
         if ($lead === null) {

@@ -21,15 +21,15 @@ final class UpdateLeadStatusAction
      */
     public function execute(Lead $lead, LeadStatus $next): Lead
     {
+        if ($next === LeadStatus::Won) {
+            throw ValidationException::withMessages([
+                'status' => ['A lead is marked as won by registering a sale.'],
+            ]);
+        }
+
         return DB::transaction(function () use ($lead, $next): Lead {
             $locked = Lead::whereKey($lead->getKey())->lockForUpdate()->firstOrFail();
             $current = $locked->status;
-
-            if ($next === LeadStatus::Won) {
-                throw ValidationException::withMessages([
-                    'status' => ['A lead is marked as won by registering a sale.'],
-                ]);
-            }
 
             if (! $current->canTransitionTo($next)) {
                 throw ValidationException::withMessages([
@@ -50,6 +50,23 @@ final class UpdateLeadStatusAction
             $locked->save();
 
             return $locked;
+        });
+    }
+
+    /**
+     * Close a lead as won because its sale was registered.
+     *
+     * The sale is the proof, so the lead is won from any status and not only
+     * from the ones that a person can move to `won` in the transition matrix.
+     */
+    public function markWonFromSale(Lead $lead): void
+    {
+        DB::transaction(function () use ($lead): void {
+            $locked = Lead::whereKey($lead->getKey())->lockForUpdate()->firstOrFail();
+
+            $locked->status = LeadStatus::Won;
+            $locked->next_follow_up_at = null;
+            $locked->save();
         });
     }
 }
