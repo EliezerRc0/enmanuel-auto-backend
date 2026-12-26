@@ -9,13 +9,13 @@ Ejecutado el 26 de diciembre de 2026 con PHP 8.4 y PostgreSQL 17 en Windows, sob
 | Comprobación | Resultado |
 | --- | --- |
 | `php artisan migrate` desde una base limpia y `DemoSeeder` | Correcto |
-| `php artisan test` en PostgreSQL | 208 pruebas pasan, ninguna omitida |
-| `php artisan test` en SQLite | 194 pasan y 14 se omiten por depender de PostgreSQL |
+| `php artisan test` en PostgreSQL | 224 pruebas pasan, ninguna omitida |
+| `php artisan test` en SQLite | 205 pasan y 19 se omiten por depender de PostgreSQL |
 | `vendor/bin/pint --test` y `vendor/bin/phpstan analyse` | Sin errores |
 | `composer audit` | Sin avisos |
-| Recorrido HTTP | 118 peticiones cubren las 89 operaciones de la especificación con el código esperado |
+| Recorrido HTTP, anterior al portal de colaboradores | 118 peticiones cubren las 89 operaciones que tenía la especificación con el código esperado |
 | Reservas simultáneas por HTTP | En 6 de 6 intentos con dos servidores se aceptó una sola cita |
-| Arranque de `docker compose` desde cero | **No ejecutado**: el equipo no tiene Docker |
+| Arranque de `docker compose` desde cero | **Pendiente**: la primera ejecución en la integración continua falló y falta diagnosticarla |
 
 ## Cómo verificar
 
@@ -43,11 +43,11 @@ Las pruebas que dependen de restricciones de PostgreSQL se saltan cuando la cone
 | Citas | Reserva exitosa, fecha pasada, vendedor no disponible, excepción de disponibilidad, vehículo vendido, solapamiento, reprogramación, cancelación, historial, zonas horarias y cambios de horario de verano, expiración. |
 | Ventas | Registro exitoso, venta duplicada, actualización del vehículo y del lead, resolución de citas futuras, reversión ante error, privacidad de las ganancias. |
 | Notificaciones | Notificación al vendedor y al cliente, ausencia de notificación tras una reversión, idempotencia de los comandos programados. |
-| Concurrencia | Dos conexiones Insertan citas solapadas del mismo vendedor y dos test drives del mismo vehículo, y PostgreSQL las rechaza con el SQLSTATE `23P01`. Dos citas consecutivas que se tocan sí se aceptan. |
+| Concurrencia | Dos conexiones Insertan citas solapadas del mismo vendedor y dos test drives del mismo vehículo, y PostgreSQL las rechaza con el SQLSTATE `23P01`. Dos citas consecutivas que se tocan sí se aceptan. Con dos procesos reales, en los que el segundo espera el bloqueo del primero: cambios de precio con historial encadenado, cambio y borrado de la imagen principal, y reserva de un horario mientras expira la solicitud que lo ocupaba. |
 
 ## Limitaciones conocidas
 
-1. **La reserva simultánea por HTTP se comprobó a mano.** La suite prueba con dos conexiones que PostgreSQL rechaza el solapamiento con `23P01`, pero no lanza dos peticiones HTTP en paralelo. Tampoco hay pruebas concurrentes del cambio de precio, de la imagen principal ni de una reserva durante la expiración; esos casos se apoyan en bloqueos de fila y restricciones de la base.
+1. **La reserva simultánea por HTTP se comprobó a mano.** La suite prueba con dos conexiones que PostgreSQL rechaza el solapamiento con `23P01`, pero no lanza dos peticiones HTTP en paralelo. `ActionConcurrencyTest` sí ejecuta dos reservas en procesos distintos y comprueba que la segunda recibe el conflicto.
 2. **Las restricciones de PostgreSQL no se prueban en SQLite.** El archivo `phpunit.xml` usa SQLite en memoria por defecto, así que las pruebas de solapamiento, índices parciales y exclusiones se saltan salvo que se ejecute la suite contra PostgreSQL.
 3. **La configuración de `phpunit.xml` apunta a SQLite.** Conviene ejecutar la suite contra PostgreSQL antes de dar por cerrada cualquier fase, porque varias reglas del negocio solo existen en ese motor.
 4. **`Model::preventLazyLoading()` no está activado.** Es la recomendación habitual para detectar consultas N+1 en desarrollo, pero activarlo rompería las pruebas existentes: `AccessScope::canAccess()` y `UserController` leen la relación `role` del usuario sin cargarla antes. Para habilitarlo hay que cargar el rol en `EnsureUserIsActive` y cambiar esas lecturas por consultas explícitas. El código nuevo sí evita las cargas perezosas: las notificaciones y los listeners usan consultas de relación explícitas en lugar de acceder a la relación.
