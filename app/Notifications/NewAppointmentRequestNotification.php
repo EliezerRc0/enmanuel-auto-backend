@@ -6,7 +6,9 @@ namespace App\Notifications;
 
 use App\Enums\AppointmentType;
 use App\Models\Appointment;
+use App\Notifications\Channels\WhatsAppChannel;
 use App\Support\PublicSeller;
+use App\Support\WhatsAppCloudGateway;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -39,16 +41,18 @@ class NewAppointmentRequestNotification extends Notification implements ShouldQu
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        $hasWhatsApp = WhatsAppCloudGateway::isConfigured()
+            && WhatsAppChannel::recipientFor($notifiable) !== null;
+
+        return $hasWhatsApp ? ['mail', WhatsAppChannel::class] : ['mail'];
     }
 
     public function toMail(object $notifiable): MailMessage
     {
-        $this->appointment->loadMissing(['customer', 'seller.dealership', 'vehicle.vehicleModel.brand']);
+        $this->loadDetails();
 
         $customer = $this->appointment->customer;
-        $customerName = trim($customer->first_name.' '.$customer->last_name);
-        $vehicle = $this->appointment->vehicle;
+        $customerName = $this->customerName();
         $frontend = config('app.frontend_url');
 
         // The email is written in Markdown, so the notes are kept in one line:
@@ -61,13 +65,8 @@ class NewAppointmentRequestNotification extends Notification implements ShouldQu
                     'Correo' => $customer->email,
                     'Teléfono' => $customer->phone,
                     'Tipo de cita' => $this->typeLabel(),
-                    'Fecha y hora' => $this->appointment->start_at
-                        ->setTimezone(PublicSeller::timezoneOf($this->appointment->seller))
-                        ->locale('es')
-                        ->isoFormat('dddd D [de] MMMM [de] YYYY, h:mm A (z)'),
-                    'Vehículo' => $vehicle === null
-                        ? null
-                        : trim("{$vehicle->year} {$vehicle->vehicleModel->brand->name} {$vehicle->vehicleModel->name}"),
+                    'Fecha y hora' => $this->startsAt(),
+                    'Vehículo' => $this->vehicleName(),
                     'Vendedor' => $this->appointment->seller->display_name,
                     'Notas' => Str::squish((string) $this->appointment->customer_notes),
                 ]),
@@ -75,6 +74,54 @@ class NewAppointmentRequestNotification extends Notification implements ShouldQu
             ]);
 
         return $customer->email === null ? $message : $message->replyTo($customer->email, $customerName);
+    }
+
+    /**
+     * The variables of the approved template, described in docs/architecture.md.
+     *
+     * @return array{template: string, parameters: array<string, string>}
+     */
+    public function toWhatsApp(object $notifiable): array
+    {
+        $this->loadDetails();
+
+        return [
+            'template' => (string) config('services.whatsapp.templates.appointment_requested'),
+            'parameters' => [
+                'cliente' => $this->customerName(),
+                'telefono' => $this->appointment->customer->phone ?? 'No indicado',
+                'tipo' => $this->typeLabel(),
+                'fecha' => $this->startsAt(),
+                'vehiculo' => $this->vehicleName() ?? 'No indicado',
+            ],
+        ];
+    }
+
+    private function loadDetails(): void
+    {
+        $this->appointment->loadMissing(['customer', 'seller.dealership', 'vehicle.vehicleModel.brand']);
+    }
+
+    private function customerName(): string
+    {
+        return trim($this->appointment->customer->first_name.' '.$this->appointment->customer->last_name);
+    }
+
+    private function startsAt(): string
+    {
+        return $this->appointment->start_at
+            ->setTimezone(PublicSeller::timezoneOf($this->appointment->seller))
+            ->locale('es')
+            ->isoFormat('dddd D [de] MMMM [de] YYYY, h:mm A (z)');
+    }
+
+    private function vehicleName(): ?string
+    {
+        $vehicle = $this->appointment->vehicle;
+
+        return $vehicle === null
+            ? null
+            : "{$vehicle->year} {$vehicle->vehicleModel->brand->name} {$vehicle->vehicleModel->name}";
     }
 
     private function typeLabel(): string

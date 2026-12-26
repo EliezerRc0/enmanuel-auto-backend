@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Support\PhoneNumber;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -38,6 +39,17 @@ class User extends Authenticatable
     public function seller(): HasOne
     {
         return $this->hasOne(Seller::class);
+    }
+
+    /**
+     * The WhatsApp number of the user in E.164 form. A seller can publish one
+     * that is different from the phone of the account.
+     */
+    public function routeNotificationForWhatsApp(): ?string
+    {
+        $number = PhoneNumber::normalize($this->seller()->value('whatsapp_number') ?: $this->phone);
+
+        return $number !== null && preg_match('/^\+[1-9]\d{6,14}$/', $number) === 1 ? $number : null;
     }
 
     /**

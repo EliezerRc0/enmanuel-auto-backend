@@ -35,4 +35,20 @@ return [
         ],
     ],
 
+    /*
+     * WhatsApp Cloud API. The channel stays disabled without a token and a
+     * phone number. Outside production, every message is delivered to the
+     * always_to number when it is set.
+     */
+    'whatsapp' => [
+        'token' => env('WHATSAPP_TOKEN'),
+        'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
+        'version' => env('WHATSAPP_API_VERSION', 'v27.0'),
+        'language' => env('WHATSAPP_TEMPLATE_LANGUAGE', 'es'),
+        'always_to' => env('WHATSAPP_ALWAYS_TO'),
+        'templates' => [
+            'appointment_requested' => env('WHATSAPP_TEMPLATE_APPOINTMENT_REQUESTED', 'nueva_solicitud_cita'),
+        ],
+    ],
+
 ];

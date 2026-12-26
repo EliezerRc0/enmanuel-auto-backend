@@ -7,16 +7,19 @@ namespace App\Contracts\Messaging;
 /**
  * Contract for a WhatsApp Business gateway.
  *
- * No implementation is bundled with the repository because the platform
- * requires a verified business account and real credentials. Bind a concrete
- * implementation to this contract to deliver the messages produced by the
- * application. Without a binding, no message is sent and nothing reports a
- * delivery that did not happen.
+ * It is only bound when the credentials of the platform are configured.
+ * Without a binding, no message is sent and nothing reports a delivery that
+ * did not happen.
  */
 interface WhatsAppGateway
 {
     /**
-     * Deliver a plain text message to a phone number in E.164 format.
+     * Deliver an approved template to a phone number in E.164 format.
+     *
+     * WhatsApp only accepts free text as an answer to a recent message of the
+     * recipient, so the messages that the application starts use a template.
+     *
+     * @param  array<string, string>  $parameters  Values of the named variables of the body.
      */
-    public function sendText(string $recipient, string $message): void;
+    public function sendTemplate(string $recipient, string $template, array $parameters): void;
 }

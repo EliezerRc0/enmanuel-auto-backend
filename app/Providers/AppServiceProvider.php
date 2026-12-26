@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Contracts\Messaging\WhatsAppGateway;
 use App\Models\Appointment;
 use App\Models\Brand;
 use App\Models\Lead;
@@ -13,6 +14,7 @@ use App\Models\VehicleTrim;
 use App\Policies\CatalogPolicy;
 use App\Policies\SalePolicy;
 use App\Policies\SellerOwnedPolicy;
+use App\Support\WhatsAppCloudGateway;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -29,7 +31,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        if (WhatsAppCloudGateway::isConfigured()) {
+            $this->app->bind(WhatsAppGateway::class, fn (): WhatsAppCloudGateway => new WhatsAppCloudGateway(
+                config('services.whatsapp.token'),
+                config('services.whatsapp.phone_number_id'),
+                config('services.whatsapp.version'),
+                config('services.whatsapp.language'),
+            ));
+        }
     }
 
     /**

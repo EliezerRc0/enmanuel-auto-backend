@@ -72,4 +72,19 @@ El registro de una venta bloquea la fila del vehículo y escribe en una sola tra
 
 ## Integraciones externas
 
-Los contratos de calendario y de WhatsApp viven en `app/Contracts` y no tienen implementación. El repositorio no incluye credenciales y ninguna respuesta afirma una entrega o una sincronización que no ocurrió. La columna `appointments.external_calendar_event_id` permanece nula hasta que se vincule una implementación real.
+Los contratos de calendario y de WhatsApp viven en `app/Contracts`. El de calendario no tiene implementación, así que la columna `appointments.external_calendar_event_id` permanece nula. El repositorio no incluye credenciales y ninguna respuesta afirma una entrega o una sincronización que no ocurrió.
+
+`WhatsAppCloudGateway` envía con la API de WhatsApp Cloud de Meta y solo se activa con `WHATSAPP_TOKEN` y `WHATSAPP_PHONE_NUMBER_ID`. Cada solicitud de cita avisa a las mismas personas que el correo, siempre que tengan un número válido: el `whatsapp_number` del vendedor o, si falta, el teléfono de la cuenta. Correo y WhatsApp son trabajos distintos en la cola, de modo que el fallo de uno no afecta al otro.
+
+Meta solo deja iniciar una conversación con una plantilla aprobada. Crea `nueva_solicitud_cita` en el administrador de WhatsApp con categoría Utilidad, idioma español (`es`), variables con nombre y este cuerpo:
+
+```text
+Nueva solicitud de cita de {{cliente}}.
+
+Teléfono: {{telefono}}
+Tipo: {{tipo}}
+Fecha: {{fecha}}
+Vehículo: {{vehiculo}}
+
+Revisa la solicitud en el panel para confirmarla o cancelarla.
+```

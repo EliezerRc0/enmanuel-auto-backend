@@ -54,7 +54,7 @@ Las pruebas que dependen de restricciones de PostgreSQL se saltan cuando la cone
 5. **Los importes de comisión y ganancia solo son visibles para la administración**, y un vendedor no puede fijarlos. Si el negocio necesita que el vendedor vea la rentabilidad de su operación, hay que cambiar `SaleResource` y `SalePolicy`.
 6. **Los listados administrativos de clientes y leads no tienen filtros**, solo paginación. El requerimiento no los pedía; si el frontend los necesita, es un cambio pequeño sobre `Admin\CustomerController` y `Admin\LeadController`.
 7. **El final de una cita se deriva de la duración del turno.** El cliente envía únicamente `start_at`. Si el negocio necesita duraciones distintas por tipo de cita, hay que extender el modelo de disponibilidad.
-8. **No hay integración real con Google Calendar ni WhatsApp Business.** Los contratos existen en `app/Contracts` y no tienen implementación, de modo que ninguna respuesta afirma una entrega o una sincronización que no ocurrió.
+8. **WhatsApp está implementado pero sin comprobar contra Meta**, porque faltan las credenciales y la plantilla aprobada: las pruebas simulan la API. Google Calendar solo tiene el contrato.
 9. **El segmento de namespace `Public` se evitó** en favor de `Storefront` para los controladores públicos, porque no fue posible comprobar con PHP si una palabra reservada es válida como segmento final de namespace.
 10. **Los comandos programados exigen una caché con bloqueos atómicos.** `withoutOverlapping()` y `onOneServer()` necesitan el almacén `database`, `redis`, `memcached` o `dynamodb`. La configuración de ejemplo usa `database`, que cumple la condición.
 
