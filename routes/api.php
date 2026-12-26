@@ -65,6 +65,8 @@ Route::prefix('v1')->group(function (): void {
      */
     Route::post('leads', [LeadController::class, 'store'])->middleware('throttle:public-write');
     Route::post('appointments', [AppointmentController::class, 'store'])->middleware('throttle:public-write');
+    Route::get('appointments/{appointment}/status', [AppointmentController::class, 'status'])
+        ->whereUuid('appointment')->middleware('signed:relative')->name('storefront.appointments.status');
 
     Route::prefix('collaborator')->middleware(['auth:sanctum', EnsureUserIsActive::class, EnsureCollaboratorAccess::class])->group(function (): void {
         Route::get('overview', [CollaboratorController::class, 'overview']);

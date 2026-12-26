@@ -1682,6 +1682,20 @@ paths:
         '404': { description: Registro no disponible en el alcance autorizado }
         '422': { description: Datos inválidos o transición no permitida }
 
+  /appointments/{id}/status:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: expires, in: query, required: true, schema: { type: integer } }
+      - { name: signature, in: query, required: true, schema: { type: string } }
+    get:
+      tags: [Citas]
+      summary: Consulta el estado real de una cita mediante el enlace temporal del recibo
+      security: []
+      responses:
+        '200': { description: Estado y horario de la cita }
+        '403': { description: Enlace temporal inválido o vencido }
+        '404': { description: Cita no disponible }
+
 components:
   securitySchemes:
     sanctumCookie:

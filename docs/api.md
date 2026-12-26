@@ -167,7 +167,7 @@ La respuesta contiene la zona horaria del concesionario y, por cada día, los tu
 
 | Campo | Uso |
 | --- | --- |
-| `seller_id` | Obligatorio. El vendedor debe ser público. |
+| `seller_id` o `seller_slug` | El vendedor debe ser público. Cuando se omite el UUID se usa su identificador público. |
 | `appointment_type` | Obligatorio: `test_drive`, `vehicle_viewing`, `financing_consultation` o `general_consultation`. |
 | `start_at` | Obligatorio. Debe coincidir con un turno libre. El final se deriva de la duración del turno. |
 | `vehicle_id` | Obligatorio para un test drive. Debe pertenecer al vendedor y estar `available` o `reserved`. |
@@ -175,7 +175,7 @@ La respuesta contiene la zona horaria del concesionario y, por cada día, los tu
 | `first_name`, `last_name`, `email`, `phone` | Datos del cliente. Al menos un contacto es obligatorio. |
 | `customer_notes` | Opcional. |
 
-La respuesta solo contiene `id`, `appointment_type`, `start_at`, `end_at`, `status` y `created_at`. Un horario que ya ocupó otra cita responde 409. Un horario que el vendedor no ofrece responde 422 en `start_at`.
+La respuesta contiene `id`, `appointment_type`, `start_at`, `end_at`, `status`, `created_at` y `status_path`. El último campo enlaza a una pantalla pública temporal. La pantalla consulta `GET /appointments/{id}/status` con la firma y el vencimiento del enlace. La respuesta muestra el estado actual sin datos del cliente. Un horario que ya ocupó otra cita responde 409. Un horario que el vendedor no ofrece responde 422 en `start_at`.
 
 ## Citas administrativas
 

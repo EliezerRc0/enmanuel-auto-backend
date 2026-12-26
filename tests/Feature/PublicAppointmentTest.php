@@ -116,6 +116,25 @@ class PublicAppointmentTest extends TestCase
             ->assertJsonMissingPath('data.lead_id');
     }
 
+    public function test_the_temporary_receipt_shows_the_actual_status_without_private_fields(): void
+    {
+        $seller = $this->seller();
+        $receipt = $this->postJson('/api/v1/appointments', $this->payload($seller))->assertCreated();
+        $id = $receipt->json('data.id');
+        $query = parse_url($receipt->json('data.status_path'), PHP_URL_QUERY);
+        $path = '/api/v1/appointments/'.$id.'/status';
+
+        $this->getJson($path)->assertForbidden();
+        $this->getJson($path.'?'.$query.'&extra=1')->assertForbidden();
+        $this->getJson($path.'?'.$query)->assertOk()->assertJsonPath('data.status', 'pending');
+
+        Appointment::findOrFail($id)->update(['status' => AppointmentStatus::Confirmed]);
+        $this->getJson($path.'?'.$query)->assertOk()
+            ->assertJsonPath('data.status', 'confirmed')
+            ->assertJsonMissingPath('data.customer_id')
+            ->assertJsonMissingPath('data.seller_notes');
+    }
+
     public function test_a_slot_that_is_not_offered_cannot_be_booked(): void
     {
         $seller = $this->seller();
