@@ -2016,9 +2016,13 @@ components:
         seller: { $ref: '#/components/schemas/Seller' }
     StoreLeadRequest:
       type: object
-      required: [seller_id, first_name, last_name]
+      required: [first_name, last_name]
+      anyOf:
+        - required: [seller_id]
+        - required: [seller_slug]
       properties:
         seller_id: { type: string, format: uuid }
+        seller_slug: { type: string, maxLength: 255, description: Identificador público del vendedor. Se usa cuando se omite seller_id. }
         vehicle_id: { type: string, format: uuid, nullable: true }
         source: { $ref: '#/components/schemas/LeadSource' }
         first_name: { type: string, maxLength: 120 }
@@ -2034,9 +2038,13 @@ components:
         has_trade_in: { type: boolean }
     StoreAppointmentRequest:
       type: object
-      required: [seller_id, appointment_type, start_at, first_name, last_name]
+      required: [appointment_type, start_at, first_name, last_name]
+      anyOf:
+        - required: [seller_id]
+        - required: [seller_slug]
       properties:
         seller_id: { type: string, format: uuid }
+        seller_slug: { type: string, maxLength: 255, description: Identificador público del vendedor. Se usa cuando se omite seller_id. }
         vehicle_id: { type: string, format: uuid, nullable: true }
         lead_id: { type: string, format: uuid, nullable: true }
         appointment_type: { $ref: '#/components/schemas/AppointmentType' }

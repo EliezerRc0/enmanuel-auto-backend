@@ -40,6 +40,15 @@ final class PublicSeller
         return self::withDealership()->where('slug', $slug)->firstOrFail();
     }
 
+    public static function idForSlug(mixed $slug): ?string
+    {
+        if (! is_string($slug) || $slug === '' || strlen($slug) > 255) {
+            return null;
+        }
+
+        return self::query()->where('slug', $slug)->value('id');
+    }
+
     /**
      * Resolve the timezone of the dealership of a seller.
      *

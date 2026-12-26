@@ -19,6 +19,16 @@ use Tests\TestCase;
 
 class PublicAppointmentTest extends TestCase
 {
+    public function test_a_visitor_can_request_an_appointment_using_the_public_slug(): void
+    {
+        $seller = $this->seller();
+        $payload = $this->payload($seller, ['seller_slug' => $seller->slug]);
+        unset($payload['seller_id']);
+
+        $this->postJson('/api/v1/appointments', $payload)->assertCreated()->assertJsonPath('data.status', 'pending');
+        $this->assertDatabaseHas('appointments', ['seller_id' => $seller->id]);
+    }
+
     use RefreshDatabase;
 
     private const ZONE = 'America/New_York';

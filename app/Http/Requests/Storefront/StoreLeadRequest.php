@@ -7,6 +7,7 @@ namespace App\Http\Requests\Storefront;
 use App\Enums\LeadSource;
 use App\Support\EmailAddress;
 use App\Support\PhoneNumber;
+use App\Support\PublicSeller;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -26,6 +27,14 @@ class StoreLeadRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $normalized = [];
+
+        if ($this->missing('seller_id')) {
+            $sellerId = PublicSeller::idForSlug($this->input('seller_slug'));
+
+            if ($sellerId !== null) {
+                $normalized['seller_id'] = $sellerId;
+            }
+        }
 
         if (is_string($this->input('email'))) {
             $normalized['email'] = EmailAddress::normalize($this->input('email'));

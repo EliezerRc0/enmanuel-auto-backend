@@ -13,6 +13,19 @@ use Tests\TestCase;
 
 class PublicLeadTest extends TestCase
 {
+    public function test_a_visitor_can_contact_a_seller_using_the_public_slug(): void
+    {
+        $seller = Seller::factory()->create();
+        $payload = $this->payload($seller, ['seller_slug' => $seller->slug]);
+        unset($payload['seller_id']);
+
+        $this->postJson('/api/v1/leads', $payload)->assertCreated();
+        $this->assertDatabaseHas('leads', ['seller_id' => $seller->id]);
+
+        $payload['seller_slug'] = 'unknown-seller';
+        $this->postJson('/api/v1/leads', $payload)->assertUnprocessable()->assertJsonValidationErrors('seller_id');
+    }
+
     use RefreshDatabase;
 
     /**
