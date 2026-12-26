@@ -30,7 +30,7 @@ class UpdateLeadRequest extends FormRequest
         $lead = $this->route('lead');
 
         return [
-            'vehicle_id' => [
+            'vehicle_id' => $lead?->collaborator_id !== null ? ['missing'] : [
                 'sometimes', 'nullable', 'uuid',
                 Rule::exists('vehicles', 'id')->where('seller_id', $lead?->seller_id)->whereNull('deleted_at'),
             ],

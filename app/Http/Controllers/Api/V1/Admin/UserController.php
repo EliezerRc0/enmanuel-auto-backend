@@ -8,6 +8,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveUserRequest;
 use App\Http\Resources\UserResource;
+use App\Models\Lead;
 use App\Models\Role;
 use App\Models\User;
 use App\Support\AccessScope;
@@ -34,8 +35,8 @@ class UserController extends Controller
         $actor = $request->user();
         $role = Role::where('name', $data['role'])->firstOrFail();
         $dealershipId = $actor->role->name === UserRole::Admin ? $actor->dealership_id : ($data['dealership_id'] ?? null);
-        if ($role->name === UserRole::Admin && $dealershipId === null) {
-            throw ValidationException::withMessages(['dealership_id' => ['A dealership is required for an administrator.']]);
+        if (in_array($role->name, [UserRole::Admin, UserRole::Collaborator], true) && $dealershipId === null) {
+            throw ValidationException::withMessages(['dealership_id' => ['A dealership is required for this role.']]);
         }
 
         unset($data['role']);
@@ -58,12 +59,17 @@ class UserController extends Controller
         $data = $request->validated();
         $role = isset($data['role']) ? Role::where('name', $data['role'])->firstOrFail() : $user->role;
         $dealershipId = array_key_exists('dealership_id', $data) ? $data['dealership_id'] : $user->dealership_id;
-        if ($role->name === UserRole::Admin && $dealershipId === null) {
-            throw ValidationException::withMessages(['dealership_id' => ['A dealership is required for an administrator.']]);
+        if (in_array($role->name, [UserRole::Admin, UserRole::Collaborator], true) && $dealershipId === null) {
+            throw ValidationException::withMessages(['dealership_id' => ['A dealership is required for this role.']]);
         }
         $seller = $user->seller()->withTrashed()->first();
         if ($seller && ($role->name !== UserRole::Seller || ($dealershipId !== null && $dealershipId !== $seller->dealership_id))) {
             throw ValidationException::withMessages(['role' => ['The user has a seller profile that conflicts with this assignment.']]);
+        }
+        if ($user->role->name === UserRole::Collaborator
+            && ($role->name !== UserRole::Collaborator || $dealershipId !== $user->dealership_id)
+            && Lead::withTrashed()->where('collaborator_id', $user->id)->exists()) {
+            throw ValidationException::withMessages(['role' => ['El colaborador ya tiene referidos atribuidos.']]);
         }
 
         unset($data['role']);

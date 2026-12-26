@@ -35,6 +35,8 @@ class SaleResource extends JsonResource
             'customer_id' => $this->customer_id,
             'seller_id' => $this->seller_id,
             'lead_id' => $this->lead_id,
+            'referral_eligible' => $this->when($managesDealership, fn () => $this->lead?->collaborator_id !== null && $this->lead->vehicle_id === $this->vehicle_id),
+            'has_referral_bonus' => $this->when($managesDealership, fn () => $this->referralBonus !== null),
             'final_sale_price' => $this->final_sale_price,
             'payment_type' => $this->payment_type,
             'commission_status' => $this->commission_status,

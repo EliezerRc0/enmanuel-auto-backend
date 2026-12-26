@@ -10,6 +10,8 @@ use App\Enums\LeadStatus;
 use App\Events\LeadCreated;
 use App\Models\Lead;
 use App\Models\Seller;
+use App\Models\User;
+use App\Models\Vehicle;
 use App\Support\PublicSeller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -27,17 +29,31 @@ final class CreateLeadAction
      *
      * @param  array<string, mixed>  $data
      */
-    public function execute(array $data): Lead
+    public function execute(array $data, ?User $collaborator = null): Lead
     {
-        return DB::transaction(function () use ($data): Lead {
+        return DB::transaction(function () use ($data, $collaborator): Lead {
+            if ($collaborator !== null) {
+                $vehicle = Vehicle::published()->where('dealership_id', $collaborator->dealership_id)
+                    ->whereKey($data['vehicle_id'])->lockForUpdate()->firstOrFail();
+                $data['seller_id'] = $vehicle->seller_id;
+            }
+
             $seller = $this->resolvePublicSeller($data['seller_id']);
             $customer = $this->findOrCreateCustomer->execute($data);
+
+            if ($collaborator !== null && Lead::where('customer_id', $customer->id)
+                ->where('vehicle_id', $data['vehicle_id'])->whereNotNull('collaborator_id')
+                ->where('status', '!=', LeadStatus::Lost->value)->exists()) {
+                throw ValidationException::withMessages(['vehicle_id' => ['Ya existe un referido activo para este contacto y vehículo.']]);
+            }
 
             $lead = Lead::create([
                 'customer_id' => $customer->getKey(),
                 'seller_id' => $seller->getKey(),
                 'vehicle_id' => $data['vehicle_id'] ?? null,
-                'source' => $data['source'] ?? LeadSource::Website->value,
+                'source' => $collaborator !== null ? LeadSource::Referral->value : ($data['source'] ?? LeadSource::Website->value),
+                'collaborator_id' => $collaborator?->id,
+                'referral_contact_authorized_at' => $collaborator !== null ? now() : null,
                 'status' => LeadStatus::New->value,
                 'message' => $data['message'] ?? null,
                 'estimated_budget' => $data['estimated_budget'] ?? null,

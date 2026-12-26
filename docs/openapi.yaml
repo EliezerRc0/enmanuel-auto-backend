@@ -25,6 +25,7 @@ tags:
   - name: Dashboard
   - name: Organización
   - name: Catálogos
+  - name: Colaboradores
 paths:
   /auth/login:
     post:
@@ -1477,6 +1478,210 @@ paths:
                   data: { $ref: '#/components/schemas/VehicleFeature' }
                   message: { type: string }
 
+  /collaborator/overview:
+    get:
+      tags: [Colaboradores]
+      summary: Resumen y actividad propia
+      responses:
+        '200': { description: Operación completada }
+        '403': { description: Acceso restringido }
+
+  /collaborator/vehicles:
+    get:
+      tags: [Colaboradores]
+      summary: Inventario publicado del concesionario
+      responses:
+        '200': { description: Operación completada }
+        '403': { description: Acceso restringido }
+
+  /collaborator/referrals:
+    get:
+      tags: [Colaboradores]
+      summary: Lista los referidos propios
+      responses:
+        '200': { description: Operación completada }
+        '403': { description: Acceso restringido }
+
+    post:
+      tags: [Colaboradores]
+      summary: Registra un referido propio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [vehicle_id, first_name, last_name, contact_authorized]
+              properties:
+                vehicle_id: {"type":"string","format":"uuid"}
+                first_name: {"type":"string"}
+                last_name: {"type":"string"}
+                email: {"type":"string","format":"email"}
+                phone: {"type":"string"}
+                message: {"type":"string"}
+                contact_authorized: { type: boolean, enum: [true] }
+      responses:
+        '201': { description: Operación completada }
+        '403': { description: Acceso restringido }
+        '422': { description: Datos inválidos o transición no permitida }
+
+  /collaborator/referrals/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Colaboradores]
+      summary: Consulta un referido propio
+      responses:
+        '200': { description: Operación completada }
+        '403': { description: Acceso restringido }
+        '404': { description: Registro no disponible en el alcance autorizado }
+
+  /collaborator/referrals/{id}/appointment-preference:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    patch:
+      tags: [Colaboradores]
+      summary: Registra una preferencia sin reservar el horario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [preferred_appointment_at]
+              properties:
+                preferred_appointment_at: {"type":"string","format":"date-time"}
+      responses:
+        '200': { description: Operación completada }
+        '403': { description: Acceso restringido }
+        '404': { description: Registro no disponible en el alcance autorizado }
+        '422': { description: Datos inválidos o transición no permitida }
+
+  /collaborator/earnings:
+    get:
+      tags: [Colaboradores]
+      summary: Lista bonificaciones propias aprobadas o pagadas
+      responses:
+        '200': { description: Operación completada }
+        '403': { description: Acceso restringido }
+
+  /admin/referrals:
+    get:
+      tags: [Colaboradores]
+      summary: Lista referidos del alcance administrativo
+      responses:
+        '200': { description: Operación completada }
+        '403': { description: Acceso restringido }
+
+  /admin/referrals/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Colaboradores]
+      summary: Consulta un referido en el alcance administrativo
+      responses:
+        '200': { description: Operación completada }
+        '403': { description: Acceso restringido }
+        '404': { description: Registro no disponible en el alcance autorizado }
+
+  /admin/referrals/{id}/appointment:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Colaboradores]
+      summary: Agenda una visita pendiente en un horario disponible
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [start_at]
+              properties:
+                start_at: {"type":"string","format":"date-time"}
+      responses:
+        '200': { description: Operación completada }
+        '403': { description: Acceso restringido }
+        '404': { description: Registro no disponible en el alcance autorizado }
+        '422': { description: Datos inválidos o transición no permitida }
+        '409': { description: El horario seleccionado ya está ocupado }
+
+  /admin/collaborators:
+    get:
+      tags: [Colaboradores]
+      summary: Lista la red de colaboradores
+      responses:
+        '200': { description: Operación completada }
+        '403': { description: Acceso restringido }
+
+  /admin/dealerships/{id}/referral-settings:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    patch:
+      tags: [Colaboradores]
+      summary: Activa o pausa la recepción de referidos
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [referrals_enabled]
+              properties:
+                referrals_enabled: {"type":"boolean"}
+      responses:
+        '200': { description: Operación completada }
+        '403': { description: Acceso restringido }
+        '404': { description: Registro no disponible en el alcance autorizado }
+        '422': { description: Datos inválidos o transición no permitida }
+
+  /admin/referral-bonuses:
+    get:
+      tags: [Colaboradores]
+      summary: Lista las bonificaciones del alcance autorizado
+      responses:
+        '200': { description: Operación completada }
+        '403': { description: Acceso restringido }
+
+    post:
+      tags: [Colaboradores]
+      summary: Registra una bonificación pendiente para una venta atribuida
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sale_id, amount]
+              properties:
+                sale_id: {"type":"string","format":"uuid"}
+                amount: {"type":"number","minimum":0.01,"maximum":99999999.99}
+      responses:
+        '201': { description: Operación completada }
+        '403': { description: Acceso restringido }
+        '422': { description: Datos inválidos o transición no permitida }
+
+  /admin/referral-bonuses/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    patch:
+      tags: [Colaboradores]
+      summary: Actualiza el estado de una bonificación
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: {"type":"string","enum":["approved","paid","cancelled"]}
+      responses:
+        '200': { description: Operación completada }
+        '403': { description: Acceso restringido }
+        '404': { description: Registro no disponible en el alcance autorizado }
+        '422': { description: Datos inválidos o transición no permitida }
+
 components:
   securitySchemes:
     sanctumCookie:
@@ -1681,7 +1886,7 @@ components:
         last_name: { type: string }
         email: { type: string, format: email }
         phone: { type: string, nullable: true }
-        role: { type: string, enum: [super_admin, admin, seller] }
+        role: { type: string, enum: [super_admin, admin, seller, collaborator] }
         dealership_id: { type: string, format: uuid, nullable: true }
         is_active: { type: boolean }
     Dealership:
@@ -2057,7 +2262,7 @@ components:
     SaveVehicleRequest:
       type: object
       properties:
-        seller_id: { type: string, format: uuid, description: Opcional para un vendedor, obligatorio para administración. Prohibido al actualizar. }
+        seller_id: { type: string, format: uuid, description: 'Opcional para un vendedor, obligatorio para administración. Prohibido al actualizar.' }
         vehicle_model_id: { type: integer }
         vehicle_trim_id: { type: integer, nullable: true }
         vin: { type: string, minLength: 17, maxLength: 17 }
@@ -2140,7 +2345,7 @@ components:
         password: { type: string, minLength: 12 }
         phone: { type: string, nullable: true }
         is_active: { type: boolean }
-        role: { type: string, enum: [super_admin, admin, seller] }
+        role: { type: string, enum: [super_admin, admin, seller, collaborator] }
         dealership_id: { type: string, format: uuid, nullable: true }
     SaveDealershipRequest:
       type: object

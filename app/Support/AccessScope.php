@@ -25,6 +25,7 @@ class AccessScope
             UserRole::SuperAdmin => true,
             UserRole::Admin => $user->dealership_id !== null && $user->dealership?->is_active === true,
             UserRole::Seller => $user->seller?->is_active === true && $user->seller->dealership?->is_active === true,
+            UserRole::Collaborator => false,
         };
     }
 
@@ -38,6 +39,7 @@ class AccessScope
             UserRole::SuperAdmin => $query,
             UserRole::Admin => $query->whereHas('seller', fn (Builder $seller) => $seller->withoutGlobalScope(SoftDeletingScope::class)->where('dealership_id', $user->dealership_id)),
             UserRole::Seller => $query->where('seller_id', $user->seller->id),
+            UserRole::Collaborator => $query->whereRaw('1 = 0'),
         };
     }
 
@@ -126,7 +128,7 @@ class AccessScope
             return $query;
         }
 
-        return $query->whereHas('role', fn (Builder $roles) => $roles->where('name', UserRole::Seller->value))
+        return $query->whereHas('role', fn (Builder $roles) => $roles->whereIn('name', [UserRole::Seller->value, UserRole::Collaborator->value]))
             ->where(function (Builder $staff) use ($user): void {
                 $staff->whereHas('seller', fn (Builder $seller) => $seller->withoutGlobalScope(SoftDeletingScope::class)->where('dealership_id', $user->dealership_id))
                     ->orWhere(function (Builder $unassigned) use ($user): void {

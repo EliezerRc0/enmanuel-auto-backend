@@ -52,6 +52,7 @@ class SellerPolicy
             UserRole::SuperAdmin => true,
             UserRole::Admin => $seller->dealership_id === $user->dealership_id,
             UserRole::Seller => $user->seller?->is($seller) === true,
+            UserRole::Collaborator => false,
         };
 
         return $allowed ? Response::allow() : Response::denyAsNotFound();

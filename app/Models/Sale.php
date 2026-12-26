@@ -8,10 +8,17 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Sale extends Model
 {
     use HasFactory, HasUuids;
+
+    /** @return HasOne<ReferralBonus, $this> */
+    public function referralBonus(): HasOne
+    {
+        return $this->hasOne(ReferralBonus::class);
+    }
 
     protected $fillable = ['vehicle_id', 'customer_id', 'seller_id', 'lead_id', 'final_sale_price', 'front_end_gross', 'back_end_gross', 'commission_amount', 'bonus_amount', 'payment_type', 'commission_status', 'sold_at', 'notes'];
 

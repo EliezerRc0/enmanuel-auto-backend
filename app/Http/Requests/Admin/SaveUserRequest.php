@@ -31,7 +31,7 @@ class SaveUserRequest extends FormRequest
     {
         $required = $this->isMethod('POST') ? 'required' : 'sometimes';
         $isSuperAdmin = $this->user()->role->name === UserRole::SuperAdmin;
-        $allowedRoles = $isSuperAdmin ? array_column(UserRole::cases(), 'value') : [UserRole::Seller->value];
+        $allowedRoles = $isSuperAdmin ? array_column(UserRole::cases(), 'value') : [UserRole::Seller->value, UserRole::Collaborator->value];
 
         return [
             'first_name' => [$required, 'string', 'max:255'],

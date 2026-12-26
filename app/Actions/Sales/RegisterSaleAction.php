@@ -59,7 +59,7 @@ final class RegisterSaleAction
 
             $seller = $vehicle->seller()->firstOrFail();
             $customer = $this->resolveCustomer($actor, $data['customer_id']);
-            $lead = $this->resolveLead($data['lead_id'] ?? null, $customer, $seller);
+            $lead = $this->resolveLead($data['lead_id'] ?? null, $customer, $seller, $vehicle);
 
             $sale = Sale::create([
                 'vehicle_id' => $vehicle->getKey(),
@@ -114,7 +114,7 @@ final class RegisterSaleAction
         return $customer;
     }
 
-    private function resolveLead(?string $leadId, Customer $customer, Seller $seller): ?Lead
+    private function resolveLead(?string $leadId, Customer $customer, Seller $seller, Vehicle $vehicle): ?Lead
     {
         if ($leadId === null) {
             return null;
@@ -130,6 +130,9 @@ final class RegisterSaleAction
             throw ValidationException::withMessages([
                 'lead_id' => ['The selected lead does not belong to this customer and seller.'],
             ]);
+        }
+        if ($lead->collaborator_id !== null && $lead->vehicle_id !== $vehicle->id) {
+            throw ValidationException::withMessages(['lead_id' => ['El referido pertenece a otro vehículo.']]);
         }
 
         return $lead;

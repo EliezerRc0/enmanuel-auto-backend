@@ -68,7 +68,8 @@ class VehicleCatalogSchemaTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertDatabaseCount('brands', 12);
-        $this->assertDatabaseCount('roles', 3);
+        $this->assertDatabaseCount('roles', 4);
+        $this->assertDatabaseHas('roles', ['name' => 'collaborator']);
         $this->assertDatabaseCount('vehicle_models', 1);
         $this->assertDatabaseCount('vehicle_trims', 1);
         $this->assertDatabaseCount('vehicle_features', 11);

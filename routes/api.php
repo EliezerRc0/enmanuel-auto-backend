@@ -2,10 +2,13 @@
 
 use App\Http\Controllers\Api\V1\Admin\AppointmentController as AdminAppointmentController;
 use App\Http\Controllers\Api\V1\Admin\BrandController as AdminBrandController;
+use App\Http\Controllers\Api\V1\Admin\CollaboratorNetworkController;
 use App\Http\Controllers\Api\V1\Admin\CustomerController;
 use App\Http\Controllers\Api\V1\Admin\DashboardController;
 use App\Http\Controllers\Api\V1\Admin\DealershipController;
 use App\Http\Controllers\Api\V1\Admin\LeadController as AdminLeadController;
+use App\Http\Controllers\Api\V1\Admin\ReferralBonusController;
+use App\Http\Controllers\Api\V1\Admin\ReferralController;
 use App\Http\Controllers\Api\V1\Admin\SaleController;
 use App\Http\Controllers\Api\V1\Admin\SellerAvailabilityController as AdminSellerAvailabilityController;
 use App\Http\Controllers\Api\V1\Admin\SellerAvailabilityExceptionController;
@@ -19,6 +22,7 @@ use App\Http\Controllers\Api\V1\Admin\VehiclePriceController;
 use App\Http\Controllers\Api\V1\Admin\VehicleStatusController;
 use App\Http\Controllers\Api\V1\Admin\VehicleTrimController as AdminVehicleTrimController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CollaboratorController;
 use App\Http\Controllers\Api\V1\Storefront\AppointmentController;
 use App\Http\Controllers\Api\V1\Storefront\BrandController;
 use App\Http\Controllers\Api\V1\Storefront\LeadController;
@@ -26,6 +30,7 @@ use App\Http\Controllers\Api\V1\Storefront\SellerAvailabilityController;
 use App\Http\Controllers\Api\V1\Storefront\SellerController as StorefrontSellerController;
 use App\Http\Controllers\Api\V1\Storefront\VehicleController;
 use App\Http\Controllers\Api\V1\Storefront\VehicleModelController;
+use App\Http\Middleware\EnsureCollaboratorAccess;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
 
@@ -61,10 +66,28 @@ Route::prefix('v1')->group(function (): void {
     Route::post('leads', [LeadController::class, 'store'])->middleware('throttle:public-write');
     Route::post('appointments', [AppointmentController::class, 'store'])->middleware('throttle:public-write');
 
+    Route::prefix('collaborator')->middleware(['auth:sanctum', EnsureUserIsActive::class, EnsureCollaboratorAccess::class])->group(function (): void {
+        Route::get('overview', [CollaboratorController::class, 'overview']);
+        Route::get('vehicles', [CollaboratorController::class, 'inventory']);
+        Route::get('referrals', [CollaboratorController::class, 'referrals']);
+        Route::get('referrals/{id}', [CollaboratorController::class, 'show'])->whereUuid('id');
+        Route::post('referrals', [CollaboratorController::class, 'store']);
+        Route::patch('referrals/{id}/appointment-preference', [CollaboratorController::class, 'requestAppointment'])->whereUuid('id');
+        Route::get('earnings', [CollaboratorController::class, 'earnings']);
+    });
+
     Route::prefix('admin')->middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (): void {
         Route::apiResource('users', UserController::class);
         Route::apiResource('dealerships', DealershipController::class);
         Route::apiResource('sellers', SellerController::class);
+        Route::get('collaborators', [CollaboratorNetworkController::class, 'index']);
+        Route::patch('dealerships/{dealership}/referral-settings', [CollaboratorNetworkController::class, 'configure'])->whereUuid('dealership');
+        Route::get('referrals', [ReferralController::class, 'index']);
+        Route::get('referrals/{id}', [ReferralController::class, 'show'])->whereUuid('id');
+        Route::post('referrals/{id}/appointment', [ReferralController::class, 'book'])->whereUuid('id');
+        Route::get('referral-bonuses', [ReferralBonusController::class, 'index']);
+        Route::post('referral-bonuses', [ReferralBonusController::class, 'store']);
+        Route::patch('referral-bonuses/{id}', [ReferralBonusController::class, 'update'])->whereUuid('id');
 
         Route::apiResource('customers', CustomerController::class)->only(['index', 'show', 'update']);
         Route::apiResource('leads', AdminLeadController::class)->only(['index', 'show', 'update']);

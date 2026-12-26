@@ -26,7 +26,7 @@ class SaleController extends Controller
      *
      * @var list<string>
      */
-    private const RELATIONS = ['vehicle.vehicleModel.brand', 'vehicle.trim', 'vehicle.images', 'customer', 'seller'];
+    private const RELATIONS = ['vehicle.vehicleModel.brand', 'vehicle.trim', 'vehicle.images', 'customer', 'seller', 'lead', 'referralBonus'];
 
     public function index(Request $request, AccessScope $scope): AnonymousResourceCollection
     {

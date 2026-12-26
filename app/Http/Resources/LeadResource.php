@@ -28,6 +28,7 @@ class LeadResource extends JsonResource
             'customer_id' => $this->customer_id,
             'seller_id' => $this->seller_id,
             'vehicle_id' => $this->vehicle_id,
+            'collaborator_id' => $this->collaborator_id,
             'source' => $this->source,
             'status' => $this->status,
             'message' => $this->message,

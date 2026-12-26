@@ -14,6 +14,26 @@ La API usa el prefijo `/api/v1` y responde en JSON. Los errores de validación d
 
 Para una SPA propia, configura `CORS_ALLOWED_ORIGINS`, los dominios stateful de Sanctum y `APP_FRONTEND_URL`. El cliente debe obtener la cookie CSRF en `/sanctum/csrf-cookie` y enviar el encabezado correspondiente antes de iniciar sesión. El enlace de recuperación apunta a `/reset-password` en `APP_FRONTEND_URL`, o en `APP_URL` si no se configura. Los clientes con token usan `Authorization: Bearer <token>`.
 
+## Colaboradores y referidos
+
+El rol `collaborator` requiere un concesionario activo. Las cuentas se crean desde Usuarios o la red de colaboradores del panel. El catálogo del portal muestra los vehículos publicados de ese concesionario y el historial se limita al usuario autenticado.
+
+| Método y ruta | Uso |
+| --- | --- |
+| `GET /collaborator/overview` | Referidos activos, actividad reciente y estado de recepción. |
+| `GET /collaborator/vehicles` | Catálogo paginado del concesionario. |
+| `POST /collaborator/referrals` | Registra un vehículo, nombre, apellido, al menos un medio de contacto y `contact_authorized: true`. La cuenta autenticada determina la atribución. |
+| `GET /collaborator/referrals` y `GET /collaborator/referrals/{id}` | Historial y detalle propios. |
+| `PATCH /collaborator/referrals/{id}/appointment-preference` | Guarda `preferred_appointment_at` como preferencia. |
+| `GET /collaborator/earnings` | Bonificaciones propias aprobadas o pagadas. |
+| `GET /admin/referrals` y `GET /admin/referrals/{id}` | Revisión de referidos del alcance administrativo. El seguimiento comercial se actualiza con los endpoints de leads. |
+| `POST /admin/referrals/{id}/appointment` | Agenda una visita pendiente en un horario disponible con `start_at`. Se confirma desde Agenda. |
+| `GET /admin/collaborators` | Red de colaboradores visible para el administrador. |
+| `PATCH /admin/dealerships/{id}/referral-settings` | Cambia `referrals_enabled`. La pausa bloquea nuevas altas y preferencias y permite consultar el historial. |
+| `GET /admin/referral-bonuses`, `POST /admin/referral-bonuses`, `PATCH /admin/referral-bonuses/{id}` | Lista, registra el importe y actualiza el estado de una bonificación. |
+
+Una venta atribuida al mismo vehículo del referido admite una bonificación manual independiente de la comisión del vendedor. Administración define el importe en USD. La bonificación empieza pendiente, puede aprobarse o cancelarse y una aprobada puede marcarse como pagada después de un pago realizado fuera del sistema.
+
 ## Catálogo público
 
 No requiere autenticación. Solo aparecen vehículos publicados y vendedores activos.

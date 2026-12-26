@@ -12,11 +12,11 @@ class Dealership extends Model
 {
     use HasFactory, HasUuids, SoftDeletes;
 
-    protected $fillable = ['name', 'address', 'city', 'state', 'zip_code', 'phone', 'timezone', 'is_active'];
+    protected $fillable = ['name', 'address', 'city', 'state', 'zip_code', 'phone', 'timezone', 'is_active', 'referrals_enabled'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'referrals_enabled' => 'boolean'];
     }
 
     /** @return HasMany<Seller, $this> */
