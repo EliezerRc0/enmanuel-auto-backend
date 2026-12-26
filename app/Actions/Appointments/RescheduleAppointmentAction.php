@@ -13,6 +13,7 @@ use Carbon\CarbonImmutable;
 use DateTimeZone;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 final class RescheduleAppointmentAction
 {
@@ -54,6 +55,10 @@ final class RescheduleAppointmentAction
             }
 
             if ($slot === null) {
+                if ($this->availableSlots->isBooked($seller, $requested, $locked->appointment_type, $locked->vehicle_id, $locked->getKey())) {
+                    throw new ConflictHttpException('The requested time slot is no longer available.');
+                }
+
                 throw ValidationException::withMessages([
                     'start_at' => ['The requested time slot is not available.'],
                 ]);

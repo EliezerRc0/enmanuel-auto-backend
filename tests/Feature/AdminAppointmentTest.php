@@ -184,8 +184,7 @@ class AdminAppointmentTest extends TestCase
             ->patchJson('/api/v1/admin/appointments/'.$appointment->id.'/reschedule', [
                 'start_at' => $this->instant('10:00')->toIso8601String(),
             ])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors('start_at');
+            ->assertConflict();
 
         $this->assertSame($this->instant('09:00')->toIso8601String(), $appointment->fresh()->start_at->toIso8601String());
     }

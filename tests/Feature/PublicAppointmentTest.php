@@ -205,8 +205,7 @@ class PublicAppointmentTest extends TestCase
         $seller = $this->seller();
 
         $this->postJson('/api/v1/appointments', $this->payload($seller))->assertCreated();
-        $this->postJson('/api/v1/appointments', $this->payload($seller))
-            ->assertStatus(422)->assertJsonValidationErrors('start_at');
+        $this->postJson('/api/v1/appointments', $this->payload($seller))->assertConflict();
 
         $this->assertDatabaseCount('appointments', 1);
     }

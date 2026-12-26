@@ -22,6 +22,7 @@ use Carbon\CarbonImmutable;
 use DateTimeZone;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 final class ScheduleAppointmentAction
 {
@@ -141,6 +142,10 @@ final class ScheduleAppointmentAction
             if ($slot['start_at']->equalTo($requested)) {
                 return $slot;
             }
+        }
+
+        if ($this->availableSlots->isBooked($seller, $requested, $type, $vehicleId)) {
+            throw new ConflictHttpException('The requested time slot is no longer available.');
         }
 
         throw ValidationException::withMessages([

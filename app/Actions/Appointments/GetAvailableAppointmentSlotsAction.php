@@ -67,6 +67,35 @@ final class GetAvailableAppointmentSlotsAction
     }
 
     /**
+     * Determine whether another appointment already takes an instant.
+     *
+     * It separates a slot that somebody else booked, which is a conflict, from
+     * a time that the seller never offered, which is an invalid value.
+     */
+    public function isBooked(
+        Seller $seller,
+        CarbonImmutable $instant,
+        ?AppointmentType $type = null,
+        ?string $vehicleId = null,
+        ?string $excludeAppointmentId = null,
+    ): bool {
+        return Appointment::whereIn('status', $this->blockingStatuses())
+            ->where('start_at', '<=', $instant)
+            ->where('end_at', '>', $instant)
+            ->when($excludeAppointmentId !== null, fn ($query) => $query->where('id', '!=', $excludeAppointmentId))
+            ->where(function ($query) use ($seller, $type, $vehicleId): void {
+                $query->where('seller_id', $seller->getKey());
+
+                if ($type === AppointmentType::TestDrive && $vehicleId !== null) {
+                    $query->orWhere(fn ($testDrives) => $testDrives
+                        ->where('vehicle_id', $vehicleId)
+                        ->where('appointment_type', AppointmentType::TestDrive->value));
+                }
+            })
+            ->exists();
+    }
+
+    /**
      * @param  Collection<int, SellerAvailability>  $intervals
      * @return list<array{start_at: CarbonImmutable, end_at: CarbonImmutable}>
      */
@@ -146,7 +175,7 @@ final class GetAvailableAppointmentSlotsAction
     }
 
     /**
-     * @param  Collection<int, Appointment|SellerAvailabilityException>  $records
+     * @param  Collection<int, Appointment>|Collection<int, SellerAvailabilityException>  $records
      * @return list<array{start_at: CarbonImmutable, end_at: CarbonImmutable}>
      */
     private function toRanges(Collection $records): array

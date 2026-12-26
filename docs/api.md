@@ -155,7 +155,7 @@ La respuesta contiene la zona horaria del concesionario y, por cada día, los tu
 | `first_name`, `last_name`, `email`, `phone` | Datos del cliente. Al menos un contacto es obligatorio. |
 | `customer_notes` | Opcional. |
 
-La respuesta solo contiene `id`, `appointment_type`, `start_at`, `end_at`, `status` y `created_at`. Un horario que ya no está disponible responde 409 cuando dos solicitudes compiten por el mismo turno.
+La respuesta solo contiene `id`, `appointment_type`, `start_at`, `end_at`, `status` y `created_at`. Un horario que ya ocupó otra cita responde 409. Un horario que el vendedor no ofrece responde 422 en `start_at`.
 
 ## Citas administrativas
 
