@@ -1,0 +1,536 @@
+{
+  "info": {
+    "name": "Enmanuel Auto Miami API",
+    "description": "Colección de la API de Enmanuel Auto Miami. La especificación completa está en docs/openapi.yaml y las reglas de negocio en docs/business-rules.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "vehicle_slug", "value": "" },
+    { "key": "seller_slug", "value": "" },
+    { "key": "vehicle_id", "value": "" },
+    { "key": "seller_id", "value": "" },
+    { "key": "customer_id", "value": "" },
+    { "key": "lead_id", "value": "" },
+    { "key": "appointment_id", "value": "" },
+    { "key": "sale_id", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Autenticación",
+      "item": [
+        {
+          "name": "Login con token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "noauth" },
+            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"seller@example.test\",\n  \"password\": \"your-password\",\n  \"token_name\": \"postman\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Perfil",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/auth/me", "host": ["{{base_url}}"], "path": ["auth", "me"] } }
+        },
+        {
+          "name": "Logout",
+          "request": { "method": "POST", "url": { "raw": "{{base_url}}/auth/logout", "host": ["{{base_url}}"], "path": ["auth", "logout"] } }
+        },
+        {
+          "name": "Solicitar recuperación",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "noauth" },
+            "url": { "raw": "{{base_url}}/auth/forgot-password", "host": ["{{base_url}}"], "path": ["auth", "forgot-password"] },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"seller@example.test\"\n}" }
+          }
+        },
+        {
+          "name": "Restablecer contraseña",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "noauth" },
+            "url": { "raw": "{{base_url}}/auth/reset-password", "host": ["{{base_url}}"], "path": ["auth", "reset-password"] },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"seller@example.test\",\n  \"token\": \"token-del-correo\",\n  \"password\": \"new-secure-password\",\n  \"password_confirmation\": \"new-secure-password\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catálogo público",
+      "item": [
+        {
+          "name": "Listar vehículos",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": {
+              "raw": "{{base_url}}/vehicles?brand=chevrolet&body_type=suv&max_price=35000&sort=price_asc&page=1&per_page=12",
+              "host": ["{{base_url}}"],
+              "path": ["vehicles"],
+              "query": [
+                { "key": "brand", "value": "chevrolet" },
+                { "key": "body_type", "value": "suv" },
+                { "key": "max_price", "value": "35000" },
+                { "key": "sort", "value": "price_asc" },
+                { "key": "page", "value": "1" },
+                { "key": "per_page", "value": "12" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detalle de vehículo",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": { "raw": "{{base_url}}/vehicles/{{vehicle_slug}}", "host": ["{{base_url}}"], "path": ["vehicles", "{{vehicle_slug}}"] }
+          }
+        },
+        {
+          "name": "Marcas",
+          "request": { "method": "GET", "auth": { "type": "noauth" }, "url": { "raw": "{{base_url}}/brands", "host": ["{{base_url}}"], "path": ["brands"] } }
+        },
+        {
+          "name": "Modelos de una marca",
+          "request": { "method": "GET", "auth": { "type": "noauth" }, "url": { "raw": "{{base_url}}/brands/1/models", "host": ["{{base_url}}"], "path": ["brands", "1", "models"] } }
+        },
+        {
+          "name": "Versiones de un modelo",
+          "request": { "method": "GET", "auth": { "type": "noauth" }, "url": { "raw": "{{base_url}}/models/1/trims", "host": ["{{base_url}}"], "path": ["models", "1", "trims"] } }
+        },
+        {
+          "name": "Perfil del vendedor",
+          "request": { "method": "GET", "auth": { "type": "noauth" }, "url": { "raw": "{{base_url}}/sellers/{{seller_slug}}", "host": ["{{base_url}}"], "path": ["sellers", "{{seller_slug}}"] } }
+        },
+        {
+          "name": "Vehículos del vendedor",
+          "request": { "method": "GET", "auth": { "type": "noauth" }, "url": { "raw": "{{base_url}}/sellers/{{seller_slug}}/vehicles", "host": ["{{base_url}}"], "path": ["sellers", "{{seller_slug}}", "vehicles"] } }
+        },
+        {
+          "name": "Disponibilidad del vendedor",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": {
+              "raw": "{{base_url}}/sellers/{{seller_slug}}/availability?days=7",
+              "host": ["{{base_url}}"],
+              "path": ["sellers", "{{seller_slug}}", "availability"],
+              "query": [{ "key": "days", "value": "7" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Captación",
+      "item": [
+        {
+          "name": "Enviar lead",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "noauth" },
+            "url": { "raw": "{{base_url}}/leads", "host": ["{{base_url}}"], "path": ["leads"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"seller_id\": \"{{seller_id}}\",\n  \"vehicle_id\": \"{{vehicle_id}}\",\n  \"first_name\": \"Ana\",\n  \"last_name\": \"Perez\",\n  \"email\": \"ana@example.test\",\n  \"phone\": \"+13055550134\",\n  \"message\": \"I am interested in the sedan.\",\n  \"marketing_consent\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Reservar cita",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "noauth" },
+            "url": { "raw": "{{base_url}}/appointments", "host": ["{{base_url}}"], "path": ["appointments"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"seller_id\": \"{{seller_id}}\",\n  \"appointment_type\": \"test_drive\",\n  \"vehicle_id\": \"{{vehicle_id}}\",\n  \"start_at\": \"2027-01-04T14:00:00Z\",\n  \"first_name\": \"Ana\",\n  \"last_name\": \"Perez\",\n  \"email\": \"ana@example.test\",\n  \"customer_notes\": \"I arrive at nine.\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inventario",
+      "item": [
+        {
+          "name": "Listar inventario",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/admin/vehicles?per_page=15",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "vehicles"],
+              "query": [{ "key": "per_page", "value": "15" }]
+            }
+          }
+        },
+        {
+          "name": "Crear vehículo",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/admin/vehicles", "host": ["{{base_url}}"], "path": ["admin", "vehicles"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicle_model_id\": 1,\n  \"vin\": \"1HGCM82633A004352\",\n  \"stock_number\": \"A1\",\n  \"year\": 2024,\n  \"price\": 24000,\n  \"mileage\": 12000,\n  \"condition\": \"used\",\n  \"body_type\": \"sedan\",\n  \"exterior_color\": \"white\",\n  \"transmission\": \"automatic\",\n  \"fuel_type\": \"gasoline\",\n  \"drivetrain\": \"fwd\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Detalle de vehículo",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/admin/vehicles/{{vehicle_id}}", "host": ["{{base_url}}"], "path": ["admin", "vehicles", "{{vehicle_id}}"] } }
+        },
+        {
+          "name": "Actualizar vehículo",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/admin/vehicles/{{vehicle_id}}", "host": ["{{base_url}}"], "path": ["admin", "vehicles", "{{vehicle_id}}"] },
+            "body": { "mode": "raw", "raw": "{\n  \"exterior_color\": \"black\",\n  \"is_featured\": true\n}" }
+          }
+        },
+        {
+          "name": "Eliminar vehículo",
+          "request": { "method": "DELETE", "url": { "raw": "{{base_url}}/admin/vehicles/{{vehicle_id}}", "host": ["{{base_url}}"], "path": ["admin", "vehicles", "{{vehicle_id}}"] } }
+        },
+        {
+          "name": "Cambiar precio",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/admin/vehicles/{{vehicle_id}}/price", "host": ["{{base_url}}"], "path": ["admin", "vehicles", "{{vehicle_id}}", "price"] },
+            "body": { "mode": "raw", "raw": "{\n  \"price\": 23000,\n  \"reason\": \"Market adjustment\"\n}" }
+          }
+        },
+        {
+          "name": "Historial de precios",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/admin/vehicles/{{vehicle_id}}/price-history", "host": ["{{base_url}}"], "path": ["admin", "vehicles", "{{vehicle_id}}", "price-history"] } }
+        },
+        {
+          "name": "Cambiar estado",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/admin/vehicles/{{vehicle_id}}/status", "host": ["{{base_url}}"], "path": ["admin", "vehicles", "{{vehicle_id}}", "status"] },
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"available\"\n}" }
+          }
+        },
+        {
+          "name": "Publicar o despublicar",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/admin/vehicles/{{vehicle_id}}/publish", "host": ["{{base_url}}"], "path": ["admin", "vehicles", "{{vehicle_id}}", "publish"] },
+            "body": { "mode": "raw", "raw": "{\n  \"is_published\": true\n}" }
+          }
+        },
+        {
+          "name": "Subir imagen",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base_url}}/admin/vehicles/{{vehicle_id}}/images", "host": ["{{base_url}}"], "path": ["admin", "vehicles", "{{vehicle_id}}", "images"] },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "image", "type": "file", "src": [] },
+                { "key": "alt_text", "value": "Front view", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reordenar imágenes",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/admin/vehicles/{{vehicle_id}}/images/reorder", "host": ["{{base_url}}"], "path": ["admin", "vehicles", "{{vehicle_id}}", "images", "reorder"] },
+            "body": { "mode": "raw", "raw": "{\n  \"images\": [\"image-uuid-2\", \"image-uuid-1\"]\n}" }
+          }
+        },
+        {
+          "name": "Imagen principal",
+          "request": { "method": "PATCH", "url": { "raw": "{{base_url}}/admin/vehicles/{{vehicle_id}}/images/image-uuid-1/primary", "host": ["{{base_url}}"], "path": ["admin", "vehicles", "{{vehicle_id}}", "images", "image-uuid-1", "primary"] } }
+        },
+        {
+          "name": "Eliminar imagen",
+          "request": { "method": "DELETE", "url": { "raw": "{{base_url}}/admin/vehicles/{{vehicle_id}}/images/image-uuid-1", "host": ["{{base_url}}"], "path": ["admin", "vehicles", "{{vehicle_id}}", "images", "image-uuid-1"] } }
+        }
+      ]
+    },
+    {
+      "name": "Clientes y leads",
+      "item": [
+        {
+          "name": "Listar clientes",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/admin/customers", "host": ["{{base_url}}"], "path": ["admin", "customers"] } }
+        },
+        {
+          "name": "Detalle de cliente",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/admin/customers/{{customer_id}}", "host": ["{{base_url}}"], "path": ["admin", "customers", "{{customer_id}}"] } }
+        },
+        {
+          "name": "Actualizar cliente",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/admin/customers/{{customer_id}}", "host": ["{{base_url}}"], "path": ["admin", "customers", "{{customer_id}}"] },
+            "body": { "mode": "raw", "raw": "{\n  \"phone\": \"+13055550134\",\n  \"marketing_consent\": true\n}" }
+          }
+        },
+        {
+          "name": "Listar leads",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/admin/leads", "host": ["{{base_url}}"], "path": ["admin", "leads"] } }
+        },
+        {
+          "name": "Detalle de lead",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/admin/leads/{{lead_id}}", "host": ["{{base_url}}"], "path": ["admin", "leads", "{{lead_id}}"] } }
+        },
+        {
+          "name": "Actualizar lead",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/admin/leads/{{lead_id}}", "host": ["{{base_url}}"], "path": ["admin", "leads", "{{lead_id}}"] },
+            "body": { "mode": "raw", "raw": "{\n  \"notes\": \"Called twice\",\n  \"next_follow_up_at\": \"2027-01-05T14:00:00Z\"\n}" }
+          }
+        },
+        {
+          "name": "Cambiar estado del lead",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/admin/leads/{{lead_id}}/status", "host": ["{{base_url}}"], "path": ["admin", "leads", "{{lead_id}}", "status"] },
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"contacted\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Citas",
+      "item": [
+        {
+          "name": "Listar citas",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/admin/appointments", "host": ["{{base_url}}"], "path": ["admin", "appointments"] } }
+        },
+        {
+          "name": "Detalle de cita",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/admin/appointments/{{appointment_id}}", "host": ["{{base_url}}"], "path": ["admin", "appointments", "{{appointment_id}}"] } }
+        },
+        {
+          "name": "Confirmar",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/admin/appointments/{{appointment_id}}/confirm", "host": ["{{base_url}}"], "path": ["admin", "appointments", "{{appointment_id}}", "confirm"] },
+            "body": { "mode": "raw", "raw": "{\n  \"seller_notes\": \"Confirmed by phone\"\n}" }
+          }
+        },
+        {
+          "name": "Cancelar",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/admin/appointments/{{appointment_id}}/cancel", "host": ["{{base_url}}"], "path": ["admin", "appointments", "{{appointment_id}}", "cancel"] },
+            "body": { "mode": "raw", "raw": "{\n  \"cancellation_reason\": \"The customer asked to cancel\"\n}" }
+          }
+        },
+        {
+          "name": "Completar",
+          "request": { "method": "PATCH", "url": { "raw": "{{base_url}}/admin/appointments/{{appointment_id}}/complete", "host": ["{{base_url}}"], "path": ["admin", "appointments", "{{appointment_id}}", "complete"] } }
+        },
+        {
+          "name": "Reprogramar",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/admin/appointments/{{appointment_id}}/reschedule", "host": ["{{base_url}}"], "path": ["admin", "appointments", "{{appointment_id}}", "reschedule"] },
+            "body": { "mode": "raw", "raw": "{\n  \"start_at\": \"2027-01-05T15:00:00Z\"\n}" }
+          }
+        },
+        {
+          "name": "Marcar ausencia",
+          "request": { "method": "PATCH", "url": { "raw": "{{base_url}}/admin/appointments/{{appointment_id}}/no-show", "host": ["{{base_url}}"], "path": ["admin", "appointments", "{{appointment_id}}", "no-show"] } }
+        },
+        {
+          "name": "Intervalos del vendedor",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/admin/sellers/{{seller_id}}/availability", "host": ["{{base_url}}"], "path": ["admin", "sellers", "{{seller_id}}", "availability"] } }
+        },
+        {
+          "name": "Crear intervalo",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/admin/sellers/{{seller_id}}/availability", "host": ["{{base_url}}"], "path": ["admin", "sellers", "{{seller_id}}", "availability"] },
+            "body": { "mode": "raw", "raw": "{\n  \"day_of_week\": 1,\n  \"start_time\": \"09:00\",\n  \"end_time\": \"12:00\",\n  \"slot_duration_minutes\": 60\n}" }
+          }
+        },
+        {
+          "name": "Excepciones del vendedor",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/admin/sellers/{{seller_id}}/availability-exceptions", "host": ["{{base_url}}"], "path": ["admin", "sellers", "{{seller_id}}", "availability-exceptions"] } }
+        },
+        {
+          "name": "Crear excepción",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/admin/sellers/{{seller_id}}/availability-exceptions", "host": ["{{base_url}}"], "path": ["admin", "sellers", "{{seller_id}}", "availability-exceptions"] },
+            "body": { "mode": "raw", "raw": "{\n  \"start_at\": \"2027-01-04T14:00:00Z\",\n  \"end_at\": \"2027-01-04T18:00:00Z\",\n  \"reason\": \"Vacation\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ventas",
+      "item": [
+        {
+          "name": "Listar ventas",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/admin/sales", "host": ["{{base_url}}"], "path": ["admin", "sales"] } }
+        },
+        {
+          "name": "Registrar venta",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/admin/sales", "host": ["{{base_url}}"], "path": ["admin", "sales"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicle_id\": \"{{vehicle_id}}\",\n  \"customer_id\": \"{{customer_id}}\",\n  \"lead_id\": \"{{lead_id}}\",\n  \"final_sale_price\": 23000,\n  \"front_end_gross\": 1000,\n  \"back_end_gross\": 800,\n  \"commission_amount\": 500,\n  \"payment_type\": \"cash\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Detalle de venta",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/admin/sales/{{sale_id}}", "host": ["{{base_url}}"], "path": ["admin", "sales", "{{sale_id}}"] } }
+        },
+        {
+          "name": "Actualizar comisión",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/admin/sales/{{sale_id}}/commission", "host": ["{{base_url}}"], "path": ["admin", "sales", "{{sale_id}}", "commission"] },
+            "body": { "mode": "raw", "raw": "{\n  \"commission_status\": \"approved\",\n  \"commission_amount\": 550\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Overview",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/admin/dashboard/overview?from=2026-12-01&to=2026-12-31",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "dashboard", "overview"],
+              "query": [
+                { "key": "from", "value": "2026-12-01" },
+                { "key": "to", "value": "2026-12-31" }
+              ]
+            }
+          }
+        },
+        { "name": "Ventas", "request": { "method": "GET", "url": { "raw": "{{base_url}}/admin/dashboard/sales", "host": ["{{base_url}}"], "path": ["admin", "dashboard", "sales"] } } },
+        { "name": "Leads", "request": { "method": "GET", "url": { "raw": "{{base_url}}/admin/dashboard/leads", "host": ["{{base_url}}"], "path": ["admin", "dashboard", "leads"] } } },
+        { "name": "Citas", "request": { "method": "GET", "url": { "raw": "{{base_url}}/admin/dashboard/appointments", "host": ["{{base_url}}"], "path": ["admin", "dashboard", "appointments"] } } },
+        { "name": "Comisiones", "request": { "method": "GET", "url": { "raw": "{{base_url}}/admin/dashboard/commissions", "host": ["{{base_url}}"], "path": ["admin", "dashboard", "commissions"] } } }
+      ]
+    },
+    {
+      "name": "Organización",
+      "item": [
+        { "name": "Listar usuarios", "request": { "method": "GET", "url": { "raw": "{{base_url}}/admin/users", "host": ["{{base_url}}"], "path": ["admin", "users"] } } },
+        {
+          "name": "Crear usuario",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/admin/users", "host": ["{{base_url}}"], "path": ["admin", "users"] },
+            "body": { "mode": "raw", "raw": "{\n  \"first_name\": \"Demo\",\n  \"last_name\": \"Seller\",\n  \"email\": \"new-seller@example.test\",\n  \"password\": \"a-strong-password\",\n  \"role\": \"seller\"\n}" }
+          }
+        },
+        { "name": "Listar concesionarios", "request": { "method": "GET", "url": { "raw": "{{base_url}}/admin/dealerships", "host": ["{{base_url}}"], "path": ["admin", "dealerships"] } } },
+        {
+          "name": "Crear concesionario",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/admin/dealerships", "host": ["{{base_url}}"], "path": ["admin", "dealerships"] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Example Miami Motors\",\n  \"city\": \"Miami\",\n  \"state\": \"FL\",\n  \"timezone\": \"America/New_York\"\n}" }
+          }
+        },
+        { "name": "Listar vendedores", "request": { "method": "GET", "url": { "raw": "{{base_url}}/admin/sellers", "host": ["{{base_url}}"], "path": ["admin", "sellers"] } } },
+        {
+          "name": "Crear vendedor",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/admin/sellers", "host": ["{{base_url}}"], "path": ["admin", "sellers"] },
+            "body": { "mode": "raw", "raw": "{\n  \"user_id\": \"user-uuid\",\n  \"display_name\": \"Ana\",\n  \"slug\": \"ana\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catálogos",
+      "item": [
+        { "name": "Marcas", "request": { "method": "GET", "url": { "raw": "{{base_url}}/admin/brands", "host": ["{{base_url}}"], "path": ["admin", "brands"] } } },
+        {
+          "name": "Crear marca",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/admin/brands", "host": ["{{base_url}}"], "path": ["admin", "brands"] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Chevrolet\"\n}" }
+          }
+        },
+        { "name": "Modelos", "request": { "method": "GET", "url": { "raw": "{{base_url}}/admin/models", "host": ["{{base_url}}"], "path": ["admin", "models"] } } },
+        {
+          "name": "Crear modelo",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/admin/models", "host": ["{{base_url}}"], "path": ["admin", "models"] },
+            "body": { "mode": "raw", "raw": "{\n  \"brand_id\": 1,\n  \"name\": \"Tahoe\"\n}" }
+          }
+        },
+        { "name": "Versiones", "request": { "method": "GET", "url": { "raw": "{{base_url}}/admin/trims", "host": ["{{base_url}}"], "path": ["admin", "trims"] } } },
+        {
+          "name": "Crear versión",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/admin/trims", "host": ["{{base_url}}"], "path": ["admin", "trims"] },
+            "body": { "mode": "raw", "raw": "{\n  \"vehicle_model_id\": 1,\n  \"name\": \"LT\"\n}" }
+          }
+        },
+        { "name": "Características", "request": { "method": "GET", "url": { "raw": "{{base_url}}/admin/features", "host": ["{{base_url}}"], "path": ["admin", "features"] } } },
+        {
+          "name": "Crear característica",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/admin/features", "host": ["{{base_url}}"], "path": ["admin", "features"] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Apple CarPlay\",\n  \"category\": \"Connectivity\"\n}" }
+          }
+        }
+      ]
+    }
+  ]
+}
