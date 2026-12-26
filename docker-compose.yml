@@ -62,6 +62,24 @@ services:
     volumes:
       - minio_data:/data
 
+  # Creates the bucket, allows anonymous downloads and exits.
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      - minio
+    environment:
+      MINIO_USER: ${AWS_ACCESS_KEY_ID:-minioadmin}
+      MINIO_PASSWORD: ${AWS_SECRET_ACCESS_KEY:-minioadmin}
+      MINIO_BUCKET: ${AWS_BUCKET:-enmanuel-auto}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        for attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+          mc alias set local http://minio:9000 "$$MINIO_USER" "$$MINIO_PASSWORD" && break
+          sleep 2
+        done
+        mc mb --ignore-existing "local/$$MINIO_BUCKET" && mc anonymous set download "local/$$MINIO_BUCKET"
+
 volumes:
   vendor:
   postgres_data:

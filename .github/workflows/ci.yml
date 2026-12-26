@@ -43,3 +43,12 @@ jobs:
       - run: vendor/bin/phpstan analyse --no-progress --memory-limit=512M
       - run: composer audit
       - run: php artisan test
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash .github/scripts/docker-smoke.sh
+      - if: failure()
+        run: docker compose ps --all && docker compose logs --tail=80

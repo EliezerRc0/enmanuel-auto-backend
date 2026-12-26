@@ -72,10 +72,22 @@ Las fotografías de los vehículos se guardan con Laravel Storage en el disco in
 `docker-compose.yml` incluye un servicio MinIO para probar el almacenamiento compatible con S3 en local:
 
 ```sh
-docker compose up -d minio
+docker compose up -d minio minio-init
 ```
 
-Crea el bucket desde la consola de MinIO en el puerto 9001 y apunta las variables `AWS_*` al servicio. El bucket debe permitir lectura pública o servirse a través de una CDN, porque el catálogo expone la URL de cada imagen.
+`minio-init` crea el bucket con lectura pública y termina. Para usarlo, configura `.env` antes de iniciar los servicios:
+
+```ini
+VEHICLE_IMAGES_DISK=s3
+AWS_ACCESS_KEY_ID=minioadmin
+AWS_SECRET_ACCESS_KEY=minioadmin
+AWS_BUCKET=enmanuel-auto
+AWS_ENDPOINT=http://minio:9000
+AWS_URL=http://localhost:9000/enmanuel-auto
+AWS_USE_PATH_STYLE_ENDPOINT=true
+```
+
+`AWS_ENDPOINT` es la dirección que usa la aplicación dentro de Compose y `AWS_URL` la que recibe el navegador. En producción, el bucket también debe permitir lectura pública o servirse a través de una CDN, porque el catálogo expone la URL de cada imagen.
 
 ## Pruebas y calidad
 
@@ -93,7 +105,7 @@ Las pruebas que verifican restricciones de PostgreSQL, como los solapamientos de
 1. Provisiona una base de datos PostgreSQL y un bucket compatible con S3.
 2. Configura las variables de entorno de `.env.example`. `APP_DEBUG` debe ser `false` y `APP_ENV` `production`.
 3. Instala las dependencias sin las de desarrollo: `composer install --no-dev --optimize-autoloader`.
-4. Ejecuta `php artisan migrate --force` y `php artisan db:seed --class=RoleSeeder` si la base está vacía. El seeder de demostración nunca se ejecuta en producción.
+4. Ejecuta `php artisan migrate --force` y `php artisan db:seed --class=RoleSeeder` si la base está vacía. El seeder de demostración nunca se ejecuta en producción. Crea después la primera cuenta con `php artisan users:create-super-admin`, que pide los datos y la contraseña en la terminal.
 5. Cachea la configuración y las rutas: `php artisan config:cache`, `php artisan route:cache`.
 6. Inicia el worker de colas y el scheduler como procesos supervisados.
 7. Sirve el directorio `public` con el servidor web y apunta el dominio al frontend.
