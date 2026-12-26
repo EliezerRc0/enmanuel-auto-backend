@@ -23,7 +23,7 @@ class DemoSeederTest extends TestCase
         $this->seed(DemoSeeder::class);
         $this->seed(DemoSeeder::class);
 
-        $this->assertDatabaseCount('users', 2);
+        $this->assertDatabaseCount('users', 3);
         $this->assertDatabaseCount('vehicles', 2);
         $this->assertDatabaseCount('appointments', 1);
         $this->assertDatabaseCount('sales', 1);

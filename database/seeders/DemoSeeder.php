@@ -35,6 +35,11 @@ class DemoSeeder extends Seeder
         DB::transaction(function () use ($password): void {
             $this->call([RoleSeeder::class, VehicleCatalogSeeder::class]);
 
+            User::firstOrCreate(['email' => 'superadmin@example.test'], [
+                'role_id' => Role::where('name', 'super_admin')->firstOrFail()->id,
+                'first_name' => 'Demo', 'last_name' => 'Super Admin', 'password' => $password,
+            ]);
+
             if (Seller::where('slug', 'demo-seller')->exists()) {
                 return;
             }

@@ -43,7 +43,7 @@ Para una aplicación SPA propia, configura `CORS_ALLOWED_ORIGINS` con los oríge
 
 - `php artisan migrate` crea las 19 tablas de negocio y las tablas internas de Laravel.
 - `php artisan db:seed` carga los roles y los catálogos de marcas, modelos, versiones y características. Es el seeder que se puede ejecutar en producción.
-- `php artisan db:seed --class=DemoSeeder` carga datos ficticios de desarrollo. Requiere `DEMO_PASSWORD` en `.env`, crea las cuentas `admin@example.test` y `seller@example.test` y se niega a ejecutarse en producción.
+- `php artisan db:seed --class=DemoSeeder` carga datos ficticios de desarrollo. Requiere `DEMO_PASSWORD` en `.env`, crea las cuentas `superadmin@example.test`, `admin@example.test` y `seller@example.test`, todas con esa contraseña, y se niega a ejecutarse en producción.
 
 ## Colas y scheduler
 
