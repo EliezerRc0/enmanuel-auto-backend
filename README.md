@@ -2,7 +2,7 @@
 
 Backend Laravel para el catálogo de vehículos, la captación de clientes, el agendamiento de citas y el seguimiento comercial de un vendedor de vehículos, preparado para crecer a varios vendedores y concesionarios.
 
-El trabajo está organizado en [OpenSpec](openspec/changes/mvp-backend/tasks.md).
+El trabajo de implementación se organiza en OpenSpec. Los archivos de trabajo de OpenSpec se mantienen localmente.
 
 ## Documentación
 
