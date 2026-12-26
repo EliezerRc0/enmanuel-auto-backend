@@ -115,4 +115,16 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Development Recipient
+    |--------------------------------------------------------------------------
+    |
+    | Outside production, every email is delivered to this address instead of
+    | its real recipient. Leave it empty to deliver to the real recipients.
+    |
+    */
+
+    'always_to' => env('MAIL_ALWAYS_TO'),
+
 ];

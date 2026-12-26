@@ -2,13 +2,17 @@
 
 namespace Tests\Feature;
 
+use App\Events\AppointmentScheduled;
 use App\Events\LeadCreated;
 use App\Models\Appointment;
 use App\Models\Customer;
 use App\Models\Dealership;
 use App\Models\Lead;
+use App\Models\Role;
 use App\Models\Seller;
 use App\Models\SellerAvailability;
+use App\Models\User;
+use App\Models\Vehicle;
 use App\Notifications\AppointmentCancelledNotification;
 use App\Notifications\AppointmentConfirmedNotification;
 use App\Notifications\AppointmentReminderNotification;
@@ -99,6 +103,64 @@ class NotificationTest extends TestCase
         ])->assertCreated();
 
         Notification::assertSentToTimes($seller->user, NewAppointmentRequestNotification::class, 1);
+    }
+
+    private function user(string $role, ?string $dealershipId = null, bool $isActive = true): User
+    {
+        return User::factory()->create([
+            'role_id' => Role::firstOrCreate(['name' => $role])->id,
+            'dealership_id' => $dealershipId,
+            'is_active' => $isActive,
+        ]);
+    }
+
+    public function test_an_appointment_request_notifies_the_active_administrators_of_the_dealership(): void
+    {
+        Notification::fake();
+        $seller = $this->seller();
+        $admin = $this->user('admin', $seller->dealership_id);
+        $others = [
+            $this->user('admin', $seller->dealership_id, isActive: false),
+            $this->user('admin', Dealership::factory()->create()->id),
+            $this->user('super_admin'),
+        ];
+
+        event(new AppointmentScheduled($this->appointment($seller)));
+
+        Notification::assertSentToTimes($admin, NewAppointmentRequestNotification::class, 1);
+        Notification::assertSentToTimes($seller->user, NewAppointmentRequestNotification::class, 1);
+        Notification::assertNothingSentTo($others);
+    }
+
+    public function test_an_appointment_request_notifies_the_super_administrators_when_nobody_manages_the_dealership(): void
+    {
+        Notification::fake();
+        $superAdmin = $this->user('super_admin');
+
+        event(new AppointmentScheduled($this->appointment($this->seller())));
+
+        Notification::assertSentToTimes($superAdmin, NewAppointmentRequestNotification::class, 1);
+    }
+
+    public function test_the_appointment_request_email_has_what_is_needed_to_answer(): void
+    {
+        config(['app.frontend_url' => 'https://autos.example.test/']);
+        $seller = $this->seller();
+        $appointment = $this->appointment($seller);
+        $appointment->customer->update(['first_name' => 'Ana', 'last_name' => 'Perez', 'email' => 'ana@example.test']);
+        $appointment->update([
+            'vehicle_id' => Vehicle::factory()->create(['seller_id' => $seller->id])->id,
+            'customer_notes' => "First line\n\n[click](https://evil.example.test) <b>bold</b>",
+        ]);
+
+        $mail = (new NewAppointmentRequestNotification($appointment->fresh()))->toMail($seller->user);
+        $html = (string) $mail->render();
+
+        $this->assertSame('Nueva solicitud de cita: Ana Perez', $mail->subject);
+        $this->assertSame([['ana@example.test', 'Ana Perez']], $mail->replyTo);
+        $this->assertStringContainsString(', 9:00', $html);
+        $this->assertStringContainsString('https://autos.example.test/admin/agenda/'.$appointment->id, $html);
+        $this->assertStringContainsString('First line [click](https://evil.example.test) &lt;b&gt;bold&lt;/b&gt;', $html);
     }
 
     public function test_confirming_cancelling_and_rescheduling_notify_the_customer(): void

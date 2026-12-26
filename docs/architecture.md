@@ -60,7 +60,7 @@ El catálogo público se construye con `App\Queries\VehicleCatalogQuery`, que ap
 
 Los eventos de dominio implementan `ShouldDispatchAfterCommit`, así que se despachan después del commit y una transacción revertida nunca notifica a nadie. Los listeners viven en `app/Listeners` y se registran en `AppServiceProvider`.
 
-Las notificaciones se envían por correo y están en cola. Las que van dirigidas al cliente se envían con `Notification::route('mail', ...)`, porque los clientes no tienen cuenta y no son notificables.
+Las notificaciones se envían por correo y están en cola. Las que van dirigidas al cliente se envían con `Notification::route('mail', ...)`, porque los clientes no tienen cuenta y no son notificables. Cada solicitud de cita avisa al vendedor y a los administradores activos de su concesionario; si no hay ninguno, a los super administradores.
 
 Los procesos periódicos se declaran en `routes/console.php` y los tres comandos son idempotentes. La expiración de citas pendientes además se aplica dentro de la transacción de reserva, de modo que una solicitud obsoleta no impide una reserva nueva aunque el scheduler no haya corrido. Los recordatorios y los seguimientos usan una clave de caché por entidad y momento, para que un reintento no duplique el envío.
 

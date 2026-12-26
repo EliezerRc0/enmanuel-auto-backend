@@ -17,6 +17,7 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -54,6 +55,12 @@ class AppServiceProvider extends ServiceProvider
             ->by(hash('sha256', Str::lower(trim((string) $request->input('email'))).'|'.$request->ip())));
         RateLimiter::for('public-write', fn (Request $request) => Limit::perMinute(5)
             ->by($request->ip()));
+
+        $developmentRecipient = config('mail.always_to');
+
+        if ($developmentRecipient && ! $this->app->isProduction()) {
+            Mail::alwaysTo($developmentRecipient);
+        }
 
         ResetPassword::createUrlUsing(function ($user, string $token): string {
             $baseUrl = rtrim(config('app.frontend_url') ?: config('app.url'), '/');
