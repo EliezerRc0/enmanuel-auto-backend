@@ -33,10 +33,10 @@ cp .env.example .env
 setting DB_PASSWORD "$(openssl rand -hex 16)"
 setting DEMO_PASSWORD "$password"
 setting VEHICLE_IMAGES_DISK s3
-setting AWS_ACCESS_KEY_ID minioadmin
-setting AWS_SECRET_ACCESS_KEY minioadmin
+setting AWS_ACCESS_KEY_ID rustfsadmin
+setting AWS_SECRET_ACCESS_KEY rustfsadmin
 setting AWS_BUCKET enmanuel-auto
-setting AWS_ENDPOINT http://minio:9000
+setting AWS_ENDPOINT http://storage:9000
 setting AWS_URL http://localhost:9000/enmanuel-auto
 setting AWS_USE_PATH_STYLE_ENDPOINT true
 
@@ -56,10 +56,10 @@ token=$(curl -fsS "$api/auth/login" --json "{\"email\":\"admin@example.test\",\"
 vehicle=$(curl -fsS "$api/admin/vehicles" -H "Authorization: Bearer $token" | jq -er '.data[0].id')
 seller=$(curl -fsS "$api/admin/sellers" -H "Authorization: Bearer $token" | jq -er '.data[0].id')
 
-echo '== Images in MinIO'
+echo '== Images in S3 storage'
 echo 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC' | base64 -d > "$photo"
 bucket_ready() {
-    [ "$(docker inspect --format '{{.State.Status}} {{.State.ExitCode}}' "$(docker compose ps -aq minio-init)")" = 'exited 0' ]
+    [ "$(docker inspect --format '{{.State.Status}} {{.State.ExitCode}}' "$(docker compose ps -aq storage-init)")" = 'exited 0' ]
 }
 retry bucket_ready
 url=$(curl -fsS "$api/admin/vehicles/$vehicle/images" -H "Authorization: Bearer $token" -H 'Accept: application/json' -F "image=@$photo" | jq -er '.data.image_url')

@@ -9,13 +9,13 @@ Ejecutado el 26 de diciembre de 2026 con PHP 8.4 y PostgreSQL 17 en Windows, sob
 | Comprobación | Resultado |
 | --- | --- |
 | `php artisan migrate` desde una base limpia y `DemoSeeder` | Correcto |
-| `php artisan test` en PostgreSQL | 224 pruebas pasan, ninguna omitida |
-| `php artisan test` en SQLite | 205 pasan y 19 se omiten por depender de PostgreSQL |
+| `php artisan test` en PostgreSQL | 229 pruebas pasan, ninguna omitida |
+| `php artisan test` en SQLite | 210 pasan y 19 se omiten por depender de PostgreSQL |
 | `vendor/bin/pint --test` y `vendor/bin/phpstan analyse` | Sin errores |
 | `composer audit` | Sin avisos |
 | Recorrido HTTP, anterior al portal de colaboradores | 118 peticiones cubren las 89 operaciones que tenía la especificación con el código esperado |
 | Reservas simultáneas por HTTP | En 6 de 6 intentos con dos servidores se aceptó una sola cita |
-| Arranque de `docker compose` desde cero | **Pendiente**: la primera ejecución en la integración continua falló y falta diagnosticarla |
+| Arranque de `docker compose` desde cero | Correcto en Windows con Docker 29: API, worker, scheduler e imágenes en RustFS |
 
 ## Cómo verificar
 

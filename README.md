@@ -69,20 +69,20 @@ Las fotografías de los vehículos se guardan con Laravel Storage en el disco in
 - `public` para desarrollo local. Ejecuta `php artisan storage:link` una vez para publicar el enlace simbólico.
 - `s3` para un bucket compatible con S3. Configura `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_BUCKET` y, si aplica, `AWS_ENDPOINT` y `AWS_USE_PATH_STYLE_ENDPOINT`.
 
-`docker-compose.yml` incluye un servicio MinIO para probar el almacenamiento compatible con S3 en local:
+`docker-compose.yml` incluye un servicio RustFS para probar el almacenamiento compatible con S3 en local:
 
 ```sh
-docker compose up -d minio minio-init
+docker compose up -d storage storage-init
 ```
 
-`minio-init` crea el bucket con lectura pública y termina. Para usarlo, configura `.env` antes de iniciar los servicios:
+`storage-init` crea el bucket con lectura pública y termina. Para usarlo, configura `.env` antes de iniciar los servicios:
 
 ```ini
 VEHICLE_IMAGES_DISK=s3
-AWS_ACCESS_KEY_ID=minioadmin
-AWS_SECRET_ACCESS_KEY=minioadmin
+AWS_ACCESS_KEY_ID=rustfsadmin
+AWS_SECRET_ACCESS_KEY=rustfsadmin
 AWS_BUCKET=enmanuel-auto
-AWS_ENDPOINT=http://minio:9000
+AWS_ENDPOINT=http://storage:9000
 AWS_URL=http://localhost:9000/enmanuel-auto
 AWS_USE_PATH_STYLE_ENDPOINT=true
 ```
