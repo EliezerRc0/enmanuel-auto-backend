@@ -23,6 +23,9 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpClient\HttpClient;
+use Symfony\Component\Mailer\Bridge\Brevo\Transport\BrevoTransportFactory;
+use Symfony\Component\Mailer\Transport\Dsn;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -64,6 +67,10 @@ class AppServiceProvider extends ServiceProvider
             ->by(hash('sha256', Str::lower(trim((string) $request->input('email'))).'|'.$request->ip())));
         RateLimiter::for('public-write', fn (Request $request) => Limit::perMinute(5)
             ->by($request->ip()));
+
+        Mail::extend('brevo', fn () => (new BrevoTransportFactory(client: HttpClient::create()))->create(
+            new Dsn('brevo+api', 'default', config('services.brevo.key')),
+        ));
 
         $developmentRecipient = config('mail.always_to');
 

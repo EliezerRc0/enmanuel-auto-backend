@@ -58,6 +58,7 @@ class DemoSeeder extends Seeder
             $seller = Seller::create([
                 'user_id' => $sellerUser->id, 'dealership_id' => $dealership->id,
                 'display_name' => 'Demo Seller', 'slug' => 'demo-seller',
+                'whatsapp_number' => config('demo.whatsapp_number') ?: null,
             ]);
 
             $available = Vehicle::factory()->create(['seller_id' => $seller->id, 'dealership_id' => $dealership->id, 'is_published' => true, 'published_at' => now()]);
@@ -72,10 +73,12 @@ class DemoSeeder extends Seeder
                 'vehicle_id' => $sold->id, 'status' => 'won',
             ]);
 
-            SellerAvailability::create([
-                'seller_id' => $seller->id, 'day_of_week' => 1, 'start_time' => '09:00',
-                'end_time' => '18:00', 'slot_duration_minutes' => 60,
-            ]);
+            foreach (range(1, 6) as $day) {
+                SellerAvailability::create([
+                    'seller_id' => $seller->id, 'day_of_week' => $day, 'start_time' => '09:00',
+                    'end_time' => '18:00', 'slot_duration_minutes' => 60,
+                ]);
+            }
             $start = now('America/New_York')->startOfWeek()->addWeek()->setTime(10, 0)->utc();
             Appointment::create([
                 'customer_id' => $customer->id, 'seller_id' => $seller->id, 'dealership_id' => $dealership->id,

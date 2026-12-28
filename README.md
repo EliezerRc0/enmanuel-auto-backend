@@ -110,4 +110,18 @@ Las pruebas que verifican restricciones de PostgreSQL, como los solapamientos de
 6. Inicia el worker de colas y el scheduler como procesos supervisados.
 7. Sirve el directorio `public` con el servidor web y apunta el dominio al frontend.
 
+### Entorno de pruebas en Render
+
+`Dockerfile.production` ejecuta la API, el worker y el scheduler en un solo contenedor, porque el plan gratuito de Render no ofrece workers. En cada arranque aplica las migraciones y los datos base, y también los de demostración si `APP_ENV` no es `production` y `DEMO_PASSWORD` tiene valor. El `render.yaml` del repositorio principal crea la base de datos, la API y el frontend. Al crear el Blueprint, Render pide estos valores:
+
+| Variable | Contenido |
+| --- | --- |
+| `BREVO_API_KEY` | Clave de la API de Brevo. El plan gratuito bloquea los puertos SMTP, así que el correo sale por HTTPS. |
+| `MAIL_FROM_ADDRESS` | Remitente verificado en Brevo. |
+| `MAIL_ALWAYS_TO` | Dirección que recibe todos los correos del entorno de pruebas. |
+| `DEMO_PASSWORD` | Contraseña de las cuentas de demostración. El sitio es público, así que debe ser larga y exclusiva. |
+| `DEMO_WHATSAPP_NUMBER` | Número de WhatsApp del vendedor de demostración, con código de país. |
+
+Límites del plan gratuito: la API se duerme tras 15 minutos sin visitas y tarda alrededor de un minuto en despertar; mientras duerme no se envían correos ni se ejecutan tareas programadas. Las fotos subidas se pierden cuando el contenedor se reinicia, salvo que se configure un bucket S3. La base de datos caduca a los 30 días.
+
 El repositorio no contiene credenciales. Todas las claves, incluida `APP_KEY`, se generan o se inyectan por entorno.

@@ -4,18 +4,19 @@ Este documento registra qué se verificó y qué no antes de cerrar el backend, 
 
 ## Estado de ejecución
 
-Ejecutado el 26 de diciembre de 2026 con PHP 8.4 y PostgreSQL 17 en Windows, sobre una base temporal:
+Ejecutado el 28 de diciembre de 2026 con PHP 8.4 y PostgreSQL 17 en Windows, sobre una base temporal:
 
 | Comprobación | Resultado |
 | --- | --- |
 | `php artisan migrate` desde una base limpia y `DemoSeeder` | Correcto |
-| `php artisan test` en PostgreSQL | 229 pruebas pasan, ninguna omitida |
-| `php artisan test` en SQLite | 210 pasan y 19 se omiten por depender de PostgreSQL |
+| `php artisan test` en PostgreSQL | 230 pruebas pasan, ninguna omitida |
+| `php artisan test` en SQLite | 211 pasan y 19 se omiten por depender de PostgreSQL |
 | `vendor/bin/pint --test` y `vendor/bin/phpstan analyse` | Sin errores |
 | `composer audit` | Sin avisos |
 | Recorrido HTTP, anterior al portal de colaboradores | 118 peticiones cubren las 89 operaciones que tenía la especificación con el código esperado |
 | Reservas simultáneas por HTTP | En 6 de 6 intentos con dos servidores se aceptó una sola cita |
 | Arranque de `docker compose` desde cero | Correcto en Windows con Docker 29: API, worker, scheduler e imágenes en RustFS |
+| `Dockerfile.production` con 512 MB de memoria | Correcto en local: reserva, correos en el log, sesión, confirmación e imagen. Sin probar en Render ni con una clave real de Brevo |
 
 ## Cómo verificar
 
